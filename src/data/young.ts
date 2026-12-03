@@ -2,39 +2,40 @@ import { Footprints, Wind, FolderLock, Send, HeartHandshake, GraduationCap, Stet
 import type { ProfileConfig } from './types'
 import { LINE_112, LINE_119, LINE_3018 } from './helpLines'
 import { youngScenarios } from './scenarios'
+import { youngChallenges } from './challenges'
 import { capitalize, placeText, sentences, sinceText } from '../lib/text'
 
 export const youngProfile: ProfileConfig = {
   id: 'young',
   label: 'Jeune',
-  audience: '11–15 ans',
+  audience: '11–14 ans',
   address: 'tu',
 
   home: {
     eyebrow: 'Ton espace',
     title: 'Qu’est-ce qui se passe ?',
-    intro: 'Choisis ce qui te ressemble le plus. Rien n’est enregistré, et tu peux t’arrêter quand tu veux.',
+    intro: 'Choisis ce qui ressemble à ta situation. Rien n’est enregistré.',
     entries: [
       {
         context: 'target',
-        title: 'Je suis visé·e',
+        title: 'Je subis une situation',
         description: 'Des messages ou des contenus me visent',
         art: 'target',
         action: 'checkup',
       },
       {
         context: 'witness',
-        title: 'Je vois ça arriver',
-        description: 'Quelqu’un d’autre est visé·e',
+        title: 'Je suis témoin',
+        description: 'Je vois quelqu’un d’autre se faire harceler',
         art: 'witness',
         action: 'checkup',
       },
       {
         context: 'understand',
-        title: 'Je veux comprendre',
-        description: 'Repérer les signes, savoir quoi faire',
+        title: 'Je ne sais pas quoi faire',
+        description: 'Pas sûr·e que ce soit grave ? On fait le point ensemble.',
         art: 'understand',
-        action: 'learn',
+        action: 'checkup',
       },
     ],
     learn: [
@@ -68,10 +69,11 @@ export const youngProfile: ProfileConfig = {
       title: 'CyberAid ne décide pas à ta place.',
       text: 'On t’aide à comprendre ce qui se passe, à choisir tes prochaines étapes et à trouver quelqu’un à qui parler.',
     },
-    steps: [
-      { title: 'Comprendre', text: '4 questions pour faire le point' },
-      { title: 'Agir', text: '5 réflexes, à ton rythme' },
-      { title: 'En parler', text: 'Un message prêt, que tu modifies' },
+    journey: [
+      { key: 'understand', title: 'Comprendre', text: 'Quelques questions pour y voir plus clair.' },
+      { key: 'protect', title: 'Se protéger', text: 'Couper le contact, ne rien relayer.' },
+      { key: 'act', title: 'Agir', text: 'Garder des preuves, bloquer, signaler.' },
+      { key: 'help', title: 'Demander de l’aide', text: 'Un adulte, le collège ou le 3018.' },
     ],
     tip: {
       title: 'Le savais-tu ?',
@@ -81,14 +83,29 @@ export const youngProfile: ProfileConfig = {
 
   checkup: {
     title: 'Faire le point',
-    intro: '4 questions, environ une minute. Il n’y a pas de bonne ou de mauvaise réponse.',
+    intro: 'Quelques questions, environ une minute. Il n’y a pas de bonne ou de mauvaise réponse.',
     privacy: 'Tes réponses restent sur cet écran : elles ne sont ni enregistrées ni envoyées.',
     disclaimer: 'Ce check-up ne pose pas de diagnostic. Il t’aide juste à y voir plus clair.',
     questions: [
       {
+        id: 'who',
+        onlyFor: ['understand'],
+        title: 'Qui est concerné·e, à ton avis ?',
+        helper: 'Pas de souci si tu hésites : choisis ce qui s’en rapproche.',
+        options: [
+          { id: 'me', label: 'Moi', weight: 0 },
+          { id: 'other', label: 'Quelqu’un d’autre', weight: 0 },
+          { id: 'unsure', label: 'Je ne sais pas trop', weight: 0 },
+        ],
+        tip: {
+          title: 'Bon à savoir',
+          text: 'Pas besoin d’être sûr·e que ce soit « grave » pour demander de l’aide. Se poser la question, c’est déjà bien.',
+        },
+      },
+      {
         id: 'repeat',
         title: 'Ça se répète contre la même personne ?',
-        titleByContext: { witness: 'Ça vise souvent la même personne ?' },
+        titleByContext: { witness: 'Ça vise souvent la même personne ?', understand: 'Est-ce que ça se répète ?' },
         options: [
           { id: 'yes', label: 'Oui, plusieurs fois', weight: 2 },
           { id: 'once', label: 'Non, une seule fois', hint: 'Même une seule fois, ça peut faire mal.', weight: 0 },
@@ -119,7 +136,7 @@ export const youngProfile: ProfileConfig = {
       {
         id: 'feeling',
         title: 'Et toi, comment tu te sens quand tu y penses ?',
-        titleByContext: { witness: 'Et toi, comment tu te sens face à ça ?' },
+        titleByContext: { witness: 'Et toi, comment tu te sens face à ça ?', understand: 'Et toi, comment tu te sens face à ça ?' },
         options: [
           { id: 'ok', label: 'Ça va, je gère', weight: 0 },
           { id: 'uneasy', label: 'Mal à l’aise', weight: 1 },
@@ -142,19 +159,19 @@ export const youngProfile: ProfileConfig = {
         ],
         tip: {
           title: 'Le savais-tu ?',
-          text: 'Parler à un adulte de confiance, ce n’est pas « balancer ». C’est se protéger — ou protéger quelqu’un.',
+          text: 'Parler à un adulte de confiance, c’est se protéger ou protéger quelqu’un.',
         },
       },
     ],
     outcome: (answers, context) => {
-      const witness = context === 'witness'
+      const witness = context === 'witness' || (context === 'understand' && answers.who?.includes('other'))
       const heavy = answers.feeling?.includes('heavy')
       const repeat = answers.repeat?.includes('yes')
       const alone = answers.told?.includes('nobody')
       if (heavy)
         return {
           level: 'support',
-          title: 'Tu n’as pas à porter ça seul·e.',
+          title: 'Tu n’as pas à gérer ça tout seul.',
           text: 'Ce que tu décris a l’air lourd. Tu peux en parler dès maintenant au 3018, gratuitement et sans donner ton nom. Et quand tu te sens prêt·e, on peut préparer ensemble un message pour un adulte de confiance.',
         }
       if (repeat || alone)
@@ -163,7 +180,7 @@ export const youngProfile: ProfileConfig = {
           title: witness ? 'Ce que tu as vu mérite qu’on s’en occupe.' : 'Ce que tu vis mérite qu’on s’en occupe.',
           text: witness
             ? 'Quand ça se répète, la personne visée a besoin que quelqu’un réagisse. Tu peux l’aider sans te mettre en danger : tes réflexes de témoin te guident pas à pas.'
-            : 'Quand ça se répète, ce n’est pas à toi de gérer seul·e. Les bons réflexes t’aident à reprendre la main, une étape à la fois.',
+            : 'Quand ça se répète, mieux vaut ne pas rester seul·e. Les missions te montrent quoi faire.',
         }
       return {
         level: 'calm',
@@ -180,6 +197,26 @@ export const youngProfile: ProfileConfig = {
     scenarios: youngScenarios,
   },
 
+  challenge: {
+    eyebrow: 'Cyber Challenge',
+    title: 'Tu ferais quoi ?',
+    intro: 'Des défis de 20 secondes : une situation, un choix. On te dit si c’est adapté, pourquoi, et le bon réflexe. Pas de note enregistrée, pas de compte.',
+    challenges: youngChallenges,
+  },
+
+  explain: {
+    eyebrow: 'En 30 secondes',
+    title: 'Idées reçues, vraies réponses',
+    intro: 'Touche une carte pour voir la réponse.',
+    myths: [
+      { myth: '« C’est juste pour rire. »', reality: 'Si la personne en face ne rit pas, ce n’est pas une blague. Ce qui compte, c’est l’effet que ça lui fait.' },
+      { myth: '« Si je ne dis rien, ça va s’arrêter. »', reality: 'Parfois non. En parler à un adulte permet d’agir, et tu n’as pas à gérer ça seul·e.' },
+      { myth: '« En parler, c’est balancer. »', reality: 'Demander de l’aide, ce n’est pas balancer : c’est protéger. Et tu peux demander qu’on garde ton nom pour soi.' },
+      { myth: '« Je supprime le message, et c’est réglé. »', reality: 'Fais d’abord une capture. Sans preuve, c’est plus difficile de faire retirer un contenu ou d’expliquer ce qui s’est passé.' },
+      { myth: '« Je suis juste témoin, ce n’est pas mon problème. »', reality: 'Un témoin qui réagit change tout. Un simple message privé de soutien peut aider la personne visée.' },
+    ],
+  },
+
   guides: {
     eyebrow: 'Guides des applis',
     title: 'Bloquer, signaler, se protéger',
@@ -188,9 +225,9 @@ export const youngProfile: ProfileConfig = {
 
   missions: {
     eyebrow: 'Kit de réflexes',
-    title: 'Tes 5 missions',
-    intro: 'Des actions concrètes, à faire dans l’ordre que tu veux. Tu peux revenir en arrière à tout moment.',
-    unit: 'réflexes',
+    title: 'Tes missions',
+    intro: 'Des actions simples, dans l’ordre que tu veux. Ta progression n’est pas enregistrée.',
+    unit: 'missions',
     doneAll: 'Tu as tous les réflexes en main. Tu peux les revoir quand tu veux.',
     tracks: {
       target: {
@@ -198,6 +235,7 @@ export const youngProfile: ProfileConfig = {
         missions: [
           {
             id: 'y-calm',
+            phase: 'protect',
             title: 'Ne réponds pas à chaud',
             summary: 'Prends du recul avant de réagir.',
             why: 'Répondre sous le coup de la colère peut relancer les attaques, ou être retourné contre toi.',
@@ -205,7 +243,24 @@ export const youngProfile: ProfileConfig = {
             feedback: 'Prendre du recul, c’est déjà reprendre la main.',
           },
           {
+            id: 'y-account',
+            phase: 'protect',
+            videos: ['compte'],
+            title: 'Verrouille ton compte',
+            summary: 'Rends ton profil plus difficile à atteindre.',
+            why: 'Un compte bien réglé limite qui peut te contacter, te voir ou se faire passer pour toi.',
+            steps: [
+              'Passe ton profil en privé',
+              'Change ton mot de passe si quelqu’un le connaît, et ne le partage avec personne',
+              'Choisis qui peut t’envoyer des messages ou t’ajouter à des groupes',
+            ],
+            guide: true,
+            feedback: 'Ton compte est mieux protégé. Tu as repris du contrôle.',
+          },
+          {
             id: 'y-screens',
+            phase: 'act',
+            videos: ['preuve'],
             title: 'Fais des captures d’écran',
             summary: 'Garde des traces de ce qui se passe.',
             why: 'Les captures servent de preuves si tu en parles à un adulte, au collège ou au 3018.',
@@ -220,6 +275,7 @@ export const youngProfile: ProfileConfig = {
           },
           {
             id: 'y-forward',
+            phase: 'protect',
             title: 'Ne transfère rien',
             summary: 'Ne fais pas circuler les messages ou les images.',
             why: 'Chaque partage fait grossir la situation, même pour « montrer » à un·e ami·e.',
@@ -228,6 +284,8 @@ export const youngProfile: ProfileConfig = {
           },
           {
             id: 'y-block',
+            phase: 'act',
+            videos: ['bloquer', 'signaler'],
             title: 'Bloque ou signale le compte',
             summary: 'Protège-toi directement dans l’appli.',
             why: 'Bloquer coupe le contact, signaler alerte la plateforme. La personne n’est pas prévenue.',
@@ -237,6 +295,7 @@ export const youngProfile: ProfileConfig = {
           },
           {
             id: 'y-adult',
+            phase: 'help',
             title: 'Préviens un adulte de confiance',
             summary: 'Tu n’as pas à gérer ça seul·e.',
             why: 'Un adulte peut agir là où toi tu ne peux pas : collège, plateformes, et si besoin la police.',
@@ -254,6 +313,8 @@ export const youngProfile: ProfileConfig = {
         missions: [
           {
             id: 'y-w-share',
+            phase: 'protect',
+            videos: ['temoin'],
             title: 'Ne like pas, ne partage pas',
             summary: 'Ne donne pas de visibilité à ce qui blesse.',
             why: 'Le harcèlement grossit avec son public. Ne pas réagir, c’est déjà lui retirer du poids.',
@@ -262,6 +323,7 @@ export const youngProfile: ProfileConfig = {
           },
           {
             id: 'y-w-support',
+            phase: 'act',
             title: 'Montre ton soutien en privé',
             summary: 'Un message peut tout changer pour la personne visée.',
             why: 'Se sentir seul·e, c’est le plus dur. Savoir que quelqu’un est de son côté aide énormément.',
@@ -271,6 +333,8 @@ export const youngProfile: ProfileConfig = {
           },
           {
             id: 'y-w-proof',
+            phase: 'act',
+            videos: ['preuve'],
             title: 'Garde une trace',
             summary: 'Des captures peuvent aider un adulte à agir.',
             why: 'Les messages peuvent être supprimés. Tes captures permettent de montrer ce qui s’est passé.',
@@ -280,6 +344,8 @@ export const youngProfile: ProfileConfig = {
           },
           {
             id: 'y-w-report',
+            phase: 'act',
+            videos: ['signaler'],
             title: 'Signale le contenu',
             summary: 'Le signalement est anonyme.',
             why: 'Les plateformes peuvent supprimer les contenus et suspendre les comptes. Personne ne saura que c’est toi.',
@@ -289,6 +355,7 @@ export const youngProfile: ProfileConfig = {
           },
           {
             id: 'y-w-adult',
+            phase: 'help',
             title: 'Parles-en à un adulte',
             summary: 'Ce n’est pas « balancer », c’est aider.',
             why: 'Un adulte peut protéger la personne visée, et toi aussi, sans que ton nom circule.',
@@ -366,7 +433,7 @@ export const youngProfile: ProfileConfig = {
 
   profile: {
     title: 'Moi',
-    identity: 'Pas de nom, pas de compte : CyberAid ne te demande rien sur toi.',
+    identity: 'Pas de nom, pas de compte : CyberAid ne te demande rien sur toi et ne garde rien de ton parcours.',
     privacyNote: 'Ton espace est séparé de l’espace Parent : tes réponses n’y apparaissent jamais.',
     badges: [
       { id: 'first', label: 'Premier pas', description: 'Ta première mission faite', icon: Footprints, earned: (p) => p.done.length >= 1 },
@@ -379,14 +446,14 @@ export const youngProfile: ProfileConfig = {
         earned: (p) => p.done.includes('y-screens') || p.done.includes('y-w-proof'),
       },
       { id: 'relay', label: 'Le lien', description: 'Un message d’aide préparé', icon: Send, earned: (p) => p.messageCopied },
-      { id: 'all', label: 'Kit complet', description: 'Les 5 réflexes d’une piste', icon: Waves, earned: (p) => p.tracksComplete >= 1 },
+      { id: 'all', label: 'Kit complet', description: 'Toutes les missions d’une piste', icon: Waves, earned: (p) => p.tracksComplete >= 1 },
     ],
   },
 
   helpLines: [LINE_3018, LINE_119, LINE_112],
 
   labels: {
-    nav: { home: 'Accueil', checkup: 'Check-up', missions: 'Missions', message: 'Message', profile: 'Moi', situations: 'Situations', guides: 'Guides applis' },
+    nav: { home: 'Accueil', checkup: 'Check-up', missions: 'Missions', message: 'Message', profile: 'Moi', situations: 'Situations', guides: 'Guides applis', challenge: 'Cyber Challenge', talk: 'Parler', videos: 'Vidéos' },
     quickExit: 'Quitter vite',
     continue: 'Continuer',
     back: 'Retour',

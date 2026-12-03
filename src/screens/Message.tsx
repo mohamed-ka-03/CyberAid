@@ -3,7 +3,7 @@ import { Info } from 'lucide-react'
 import { useApp } from '../state/AppState'
 import { copyText, cn } from '../lib/utils'
 import type { MessageOptions } from '../data/types'
-import { PageHeader, ContactCard, HelpLineCard } from '../components/ui/shared'
+import { PageHeader, ContactCard, HelpLineCard, ContentReportNote } from '../components/ui/shared'
 import { SegmentedControl } from '../components/ui/SegmentedControl'
 import { MessagePreview } from '../components/message/MessagePreview'
 import { Switch } from '../components/ui/misc'
@@ -110,7 +110,7 @@ export default function Message() {
           <h2 id="adjust" className="eyebrow mb-3">
             2 · {tu ? 'Ajuste les détails' : 'Ajustez les détails'}
           </h2>
-          <div className="space-y-5 rounded-[1.375rem] border border-line bg-surface p-4 sm:p-5">
+          <div className="space-y-5 rounded-lg border border-line bg-surface p-4 sm:p-5">
             {m.aboutLabels && (
               <Field label={tu ? 'C’est pour' : 'Situation'}>
                 <SegmentedControl<MessageOptions['about']>
@@ -127,7 +127,7 @@ export default function Message() {
             )}
 
             {simple ? (
-              <p className="flex gap-2 rounded-xl bg-sunken p-3 text-sm text-muted">
+              <p className="flex gap-2 rounded-md bg-sunken p-3 text-sm text-muted">
                 <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
                 Ce message s’adresse à votre enfant : il reste volontairement simple, sans détails ni preuves.
               </p>
@@ -159,7 +159,7 @@ export default function Message() {
                           aria-checked={on}
                           onClick={() => request({ options: { place: p.value } })}
                           className={cn(
-                            'h-11 rounded-full border px-4 text-sm font-semibold transition-colors',
+                            'h-11 rounded-md border px-4 text-sm font-semibold transition-colors',
                             on ? 'border-accent bg-accent-soft text-fg shadow-[0_0_0_1px_var(--accent)]' : 'border-line text-muted hover:border-line-strong hover:text-fg',
                           )}
                         >
@@ -193,6 +193,9 @@ export default function Message() {
             {config.helpLines.slice(0, 2).map((l, i) => (
               <HelpLineCard key={l.id} line={l} emphasis={i === 0} />
             ))}
+          </div>
+          <div className="mt-4">
+            <ContentReportNote tu={tu} />
           </div>
         </section>
       </div>

@@ -6,7 +6,7 @@ import { cn } from '../../lib/utils'
 
 /* ---------- Card ---------------------------------------------------------- */
 export function Card({ className, children, as: Tag = 'section' }: { className?: string; children: ReactNode; as?: 'section' | 'div' | 'article' | 'aside' }) {
-  return <Tag className={cn('rounded-[1.375rem] border border-line bg-surface shadow-card', className)}>{children}</Tag>
+  return <Tag className={cn('rounded-lg border border-line bg-surface shadow-card', className)}>{children}</Tag>
 }
 
 /* ---------- Section heading ---------------------------------------------- */
@@ -26,7 +26,7 @@ export function Badge({ icon: Icon, label, description, earned }: { icon: Lucide
   return (
     <li
       className={cn(
-        'flex flex-col items-center gap-2 rounded-2xl border p-3 text-center transition-colors',
+        'flex flex-col items-center gap-2 rounded-lg border p-3 text-center transition-colors',
         earned ? 'border-accent-line bg-accent-soft/60' : 'border-dashed border-line-strong bg-transparent',
       )}
     >
@@ -51,7 +51,7 @@ export function Badge({ icon: Icon, label, description, earned }: { icon: Lucide
 /* ---------- EmptyState --------------------------------------------------- */
 export function EmptyState({ title, text, action, art }: { title: string; text: string; action?: ReactNode; art?: ReactNode }) {
   return (
-    <div className="flex flex-col items-center rounded-[1.375rem] border border-dashed border-line-strong px-6 py-10 text-center">
+    <div className="flex flex-col items-center rounded-lg border border-dashed border-line-strong px-6 py-10 text-center">
       <div className="mb-4 text-accent" aria-hidden>
         {art ?? (
           <svg width="72" height="44" viewBox="0 0 72 44" fill="none">
@@ -132,7 +132,7 @@ export function Tag({ children, tone = 'neutral', icon }: { children: ReactNode;
     warning: 'bg-warning-soft text-warning-text',
   }
   return (
-    <span className={cn('inline-flex h-6 items-center gap-1 rounded-full px-2.5 text-xs font-semibold whitespace-nowrap', tones[tone])}>
+    <span className={cn('inline-flex h-6 items-center gap-1 rounded-md px-2.5 text-xs font-semibold whitespace-nowrap', tones[tone])}>
       {icon}
       {children}
     </span>

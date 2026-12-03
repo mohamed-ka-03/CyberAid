@@ -32,7 +32,7 @@ export const QuestionOption = forwardRef<HTMLButtonElement, Props>(function Ques
       onKeyDown={onKeyDown}
       whileTap={{ scale: 0.985 }}
       className={cn(
-        'group flex min-h-16 w-full items-center gap-3.5 rounded-2xl border px-3.5 py-3 text-left transition-[border-color,background-color,box-shadow] duration-200',
+        'group flex min-h-16 w-full items-center gap-3.5 rounded-lg border px-3.5 py-3 text-left transition-[border-color,background-color,box-shadow] duration-200',
         selected
           ? 'border-accent bg-accent-soft shadow-[0_0_0_1px_var(--accent)]'
           : 'border-line bg-surface hover:border-line-strong hover:bg-sunken/40',

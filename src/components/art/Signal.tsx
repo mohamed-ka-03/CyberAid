@@ -7,12 +7,12 @@ export function Logo({ className, compact, wordmarkClass }: { className?: string
   return (
     <span className={cn('inline-flex items-center gap-2.5', className)}>
       <svg viewBox="0 0 32 32" className="size-8 shrink-0" aria-hidden>
-        <rect width="32" height="32" rx="9" fill="var(--brand-ink)" />
+        <rect width="32" height="32" rx="6" fill="var(--brand-ink)" />
         <circle cx="10" cy="22" r="3" fill="var(--accent)" />
         <path d="M10 13a9 9 0 0 1 9 9" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" />
         <path d="M10 6.5A15.5 15.5 0 0 1 25.5 22" fill="none" stroke="var(--brand-blue)" strokeWidth="2.6" strokeLinecap="round" />
       </svg>
-      {!compact && <span className={cn(wordmarkClass, "font-display text-[1.1875rem] leading-none text-fg [font-weight:760] tracking-[-0.03em]")}>CyberAid</span>}
+      {!compact && <span className={cn(wordmarkClass, "font-display text-[1.1875rem] leading-none text-fg")}>CyberAid</span>}
     </span>
   )
 }
@@ -113,7 +113,7 @@ export function StepProgress({ total, current, label }: { total: number; current
 /* ---------- Micro-illustrations abstraites des entrées ------------------- */
 export function EntryArt({ kind, className }: { kind: ArtKind; className?: string }) {
   return (
-    <span className={cn('grid size-14 shrink-0 place-items-center rounded-2xl bg-accent-soft text-accent', className)} aria-hidden>
+    <span className={cn('grid size-14 shrink-0 place-items-center rounded-lg bg-accent-soft text-accent', className)} aria-hidden>
       <svg viewBox="0 0 56 56" className="size-12" fill="none" strokeLinecap="round">
         {kind === 'target' && (
           <>
@@ -158,7 +158,7 @@ export function HeroSignal({ className }: { className?: string }) {
           d={`M ${240 - r} 240 A ${r} ${r} 0 0 1 240 ${240 - r}`}
           stroke={i === 1 ? 'var(--signal)' : i === 3 ? 'var(--text)' : 'var(--accent)'}
           strokeOpacity={i === 3 ? 0.12 : i === 4 ? 0.35 : 1}
-          strokeWidth={i === 4 ? 2 : 14}
+          strokeWidth={i === 4 ? 2 : 9}
           strokeDasharray={i === 4 ? '2 10' : undefined}
           strokeLinecap="round"
           initial={reduce ? false : { pathLength: 0, opacity: 0 }}

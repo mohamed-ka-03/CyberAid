@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 
-export const ROUTES = ['accueil', 'check-up', 'missions', 'message', 'profil', 'situations', 'guides'] as const
+export const ROUTES = ['accueil', 'check-up', 'missions', 'message', 'profil', 'situations', 'guides', 'defis', 'accompagner', 'videos'] as const
 export type Route = (typeof ROUTES)[number]
 
 interface Location {

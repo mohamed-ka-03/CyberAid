@@ -39,6 +39,8 @@ export interface QuestionOption {
 
 export interface Question {
   id: string
+  /** Question posée seulement pour certains points d’entrée (ex. « Qui est visé·e ? » pour « Je ne sais pas quoi faire »). */
+  onlyFor?: EntryContext[]
   title: string
   /** Variante de formulation selon le point d'entrée. */
   titleByContext?: Partial<Record<EntryContext, string>>
@@ -54,8 +56,15 @@ export interface CheckupOutcome {
   text: string
 }
 
+/** Les 4 temps du parcours : comprendre → se protéger → agir → demander de l’aide. « Comprendre » = le check-up. */
+export type Phase = 'protect' | 'act' | 'help'
+
 export interface Mission {
   id: string
+  /** Temps du parcours auquel appartient cette petite action. */
+  phase: Phase
+  /** Shorts qui montrent l’action (ids de data/videos.ts). */
+  videos?: string[]
   title: string
   summary: string
   why: string
@@ -139,6 +148,44 @@ export interface Scenario {
   sensitive?: boolean
 }
 
+/* ---------- Cyber Challenge : mini-défis très courts ----------------------- */
+
+export interface Challenge {
+  id: string
+  title: string
+  place: string
+  icon: LucideIcon
+  /** Mise en scène en une phrase. */
+  setup: string
+  chat?: ChatLine[]
+  question: string
+  choices: { id: string; label: string; tone: ChoiceTone; why: string }[]
+  /** Le bon réflexe à retenir, en une phrase. */
+  reflex: string
+  /** Sujet sensible : le 3018 est mis en avant dans la réponse. */
+  sensitive?: boolean
+}
+
+/** Idée reçue → réalité (cartes à retourner). */
+export interface Myth {
+  myth: string
+  reality: string
+}
+
+/* ---------- Parcours parent : « Mon enfant vient de me parler » ------------ */
+
+export interface GuideStep {
+  id: string
+  title: string
+  summary: string
+  do: string[]
+  avoid?: string[]
+  /** Phrase d’exemple, pour ne pas rester sans mots. */
+  say?: string
+  /** Raccourci vers un autre écran ou les ressources d’aide. */
+  link?: { label: string; to: 'missions' | 'message' | 'guides' | 'help'; track?: MissionTrack }
+}
+
 /* ---------- Guides par plateforme ---------------------------------------- */
 
 export interface GuideSection {
@@ -177,7 +224,8 @@ export interface ProfileConfig {
     entries: Entry[]
     learn: LearnSheet[]
     promise: { title: string; text: string }
-    steps: { title: string; text: string }[]
+    /** Les 4 temps du parcours affichés à l’accueil. */
+    journey: { key: 'understand' | 'protect' | 'act' | 'help'; title: string; text: string }[]
     tip: { title: string; text: string }
   }
   checkup: {
@@ -193,6 +241,27 @@ export interface ProfileConfig {
     title: string
     intro: string
     scenarios: Scenario[]
+  }
+  challenge: {
+    eyebrow: string
+    title: string
+    intro: string
+    challenges: Challenge[]
+  }
+  /** Mini-explications courtes : cartes à retourner + démonstration animée. */
+  explain: {
+    eyebrow: string
+    title: string
+    intro: string
+    myths: Myth[]
+  }
+  /** Parcours « Mon enfant vient de me parler » (espace parent uniquement). */
+  talk?: {
+    eyebrow: string
+    title: string
+    intro: string
+    steps: GuideStep[]
+    reassure: string
   }
   guides: {
     eyebrow: string
@@ -225,7 +294,7 @@ export interface ProfileConfig {
   }
   helpLines: HelpLine[]
   labels: {
-    nav: { home: string; checkup: string; missions: string; message: string; profile: string; situations: string; guides: string }
+    nav: { home: string; checkup: string; missions: string; message: string; profile: string; situations: string; guides: string; challenge: string; talk: string; videos: string }
     quickExit: string
     continue: string
     back: string

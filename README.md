@@ -56,22 +56,25 @@ npm run preview   # sert le build sur http://localhost:4173
 
 | Écran           | Ce qu’on y fait                                                                                                                                 |
 | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Accueil**     | Trois points d’entrée selon la situation, progression discrète, accès direct au 3018, fiche « Comprendre ».                                      |
+| **Accueil**     | Points d’entrée selon la situation, raccourcis vers les vidéos, le Cyber Challenge, les situations, les guides et « Souffler », accès direct au 3018. Côté Parent : bouton « Mon enfant vient de me parler ». |
 | **Check-up**    | 4 questions maximum, choix uniques ou multiples, retour arrière, validation, conseil révélé après la réponse, résumé modifiable, orientation non diagnostique. |
-| **Missions**    | 5 réflexes par situation (visé·e / témoin), sous-étapes à cocher, états *À faire / En cours / Fait*, annulation possible, progression « signal ». |
+| **Missions**    | 5 réflexes par situation (visé·e / témoin), sous-étapes à cocher, états *À faire / En cours / Fait*, annulation possible, parcours affiché étape par étape. |
 | **Message**     | Message d’aide adapté au destinataire et au contexte, éditable, copiable, partageable. **Aucun envoi automatique.**                              |
-| **Profil**      | Progression, badges liés à des actions positives, thème clair/sombre/auto, rappels, confidentialité et effacement des données, ressources.         |
+| **Profil**      | Progression, badges liés à des actions positives, thème clair/sombre/auto, confidentialité et bouton « Tout effacer maintenant », ressources.      |
 | **Situations**  | Mises en situation interactives (4 côté Jeune, 3 côté Parent) : on choisit une réaction, on voit ce qui risque de se passer, on peut comparer, puis un bilan « Ce qu’on retient ». Aucun choix enregistré. |
 | **Guides applis** | Bloquer, signaler et protéger son compte pas à pas sur Instagram, Snapchat, TikTok, Discord, WhatsApp et Roblox, avec lien vers l’aide officielle. Accessible depuis les missions « bloquer / signaler ». |
 | **Souffler**    | Disponible depuis tous les écrans : respiration guidée (4 s / 6 s, 1 à 3 min) et ancrage 5-4-3-2-1, puis « Comment tu te sens ? » qui oriente vers le 3018 si besoin. Rien n’est enregistré. |
+| **Vidéos**      | 9 vidéos courtes et sans son (sous-titres incrustés) : c’est quoi le cyberharcèlement, garder une preuve, bloquer, signaler, protéger son compte, lien bizarre, être témoin, et deux vidéos pour les parents. Lecture au clic seulement. |
+| **Cyber Challenge** | Défis de 20 secondes (8 côté Jeune, 4 côté Parent) : une situation, un choix, puis « adapté / à moitié / pas adapté », pourquoi, et le bon réflexe. Aucun score enregistré. |
+| **Mon enfant m’a parlé** | Espace Parent uniquement : 7 étapes dans l’ordre (écouter, ne pas culpabiliser, comprendre, conserver les preuves, vérifier l’urgence, vers qui se tourner, ressources). |
 
-**Transversal :** bascule instantanée Jeune / Parent (la progression est conservée et isolée par profil), bouton **« Quitter vite »**, thème sombre dédié, animations respectant `prefers-reduced-motion`, navigation clavier complète, visée WCAG 2.2 AA.
+**Transversal :** bascule instantanée Jeune / Parent (la progression reste isolée par profil pendant la session), bouton **« Quitter vite »**, thème sombre dédié, animations respectant `prefers-reduced-motion`, navigation clavier complète, visée WCAG 2.2 AA.
 
 ### Responsive
 
 - **Mobile (320–767 px)** : barre de navigation basse, actions à portée de pouce, safe areas iOS, navigation masquée quand le clavier est ouvert.
 - **Tablette (768–1023 px)** : rail de navigation latéral et mises en page à deux colonnes.
-- **Desktop (≥ 1024 px)** : barre latérale complète, missions en grille, aperçu du message fixé à droite.
+- **Desktop (≥ 1024 px)** : barre latérale complète (repliable), aperçu du message fixé à droite.
 
 ---
 
@@ -82,6 +85,7 @@ npm run preview   # sert le build sur http://localhost:4173
 - [Tailwind CSS v4](https://tailwindcss.com/) : design tokens en variables CSS
 - [Motion](https://motion.dev/) : micro-interactions et transitions
 - [Lucide](https://lucide.dev/) : icônes
+- [Fontsource](https://fontsource.org/) : polices Young Serif et Atkinson Hyperlegible Next, auto-hébergées
 
 ## Structure
 
@@ -92,10 +96,14 @@ src/
 │   ├── types.ts
 │   ├── young.ts              YoungProfile : textes, questions, missions, modèles de messages, badges
 │   ├── parent.ts             ParentProfile
+│   ├── challenges.ts         Cyber Challenge (Jeune / Parent)
+│   ├── talk.ts               « Mon enfant m’a parlé » : les 7 étapes
+│   ├── videos.ts             Liste des vidéos et transcriptions
+│   ├── phases.ts             Libellés des phases
 │   ├── scenarios.ts          Mises en situation (Jeune / Parent)
 │   ├── platforms.ts          Guides par plateforme
 │   └── helpLines.ts          Numéros d’aide (3018, 119, 3020, 112)
-├── state/AppState.tsx        État global : progression isolée par profil, thème, persistance minimale
+├── state/AppState.tsx        État global en mémoire : progression isolée par profil, thème
 ├── lib/                      Routeur (hash), stockage, copie, sortie rapide, helpers de texte
 ├── components/
 │   ├── ui/                   Button, SegmentedControl, Modal, Toast, Badge, Switch, EmptyState, ContactCard, ThemeSelector…
@@ -103,9 +111,13 @@ src/
 │   ├── art/                  Logo, SignalArcs (progression), illustrations abstraites
 │   ├── breathe/              « J’ai besoin de souffler » : respiration guidée, ancrage 5-4-3-2-1
 │   ├── checkup/              QuestionOption
-│   ├── missions/             MissionItem, MissionCard, MissionSheet
+│   ├── explain/              Explainers, VideoSlot (lecture des vidéos)
+│   ├── missions/             MissionItem, MissionSheet
 │   └── message/              MessagePreview
-└── screens/                  Home, Checkup, Missions, Message, Profile, Situations, Guides (chargés à la demande)
+└── screens/                  Home, Checkup, Missions, Message, Profile, Situations, Guides, Videos, Challenge, Talk (chargés à la demande)
+
+public/videos/                Vidéos (.mp4) et miniatures (.jpg)
+scripts/videos/               Script de génération des vidéos
 ```
 
 Les deux parcours partagent les mêmes composants : tout ce qui change (contenu, questions, missions, messages, badges) vient de `src/data/young.ts` et `src/data/parent.ts`, et la couleur d’accent vient de l’attribut `data-profile`.
@@ -113,7 +125,7 @@ Les deux parcours partagent les mêmes composants : tout ce qui change (contenu,
 ## Confidentialité
 
 - Les **réponses du check-up** et les **brouillons de message** ne sont **jamais** enregistrés.
-- Seules la progression des missions et les préférences sont conservées en `localStorage` (désactivable et effaçable depuis le profil).
+- La progression (missions, défis) reste en mémoire et disparaît à la fermeture ou au rechargement de la page.
 - Chaque profil a son propre état : l’espace Parent n’a **aucun accès** aux réponses de l’espace Jeune.
 - Rien n’est envoyé : le message est copié, l’utilisateur choisit quand et à qui l’envoyer.
 - « Quitter vite » remplace la page par une page neutre, sans retour possible.
@@ -123,7 +135,6 @@ Les deux parcours partagent les mêmes composants : tout ce qui change (contenu,
 Version de démonstration :
 
 - pas de backend ni de compte ;
-- les rappels sont simulés (aucune notification n’est programmée) ;
 - les horaires des numéros d’aide sont indicatifs et doivent être vérifiés avant une mise en production ;
 - les noms de menus des guides par plateforme évoluent avec les mises à jour des applis : à relire avant une mise en production.
 
@@ -132,3 +143,21 @@ Version de démonstration :
 Des captures mobiles et desktop (clair et sombre) sont disponibles dans le dossier [`presentation/`](presentation/).
 
 ![Thème sombre](presentation/planche-theme-sombre.png)
+
+## Confidentialité (état actuel)
+
+- Aucun compte, aucun suivi, aucune donnée de situation envoyée à un serveur.
+- Réponses du check-up, missions, défis, brouillons de message : **en mémoire uniquement** (perdus au rechargement).
+- Seules deux préférences d'affichage sont conservées (`localStorage`) : le thème (`cyberaid:theme`) et la barre latérale repliée (`cyberaid:sidebar`). L'ancienne clé `cyberaid:v1` est supprimée au démarrage.
+- Polices auto-hébergées (`@fontsource`) : aucune requête vers un service externe.
+- Vidéos : 9 shorts verticaux (15–40 s, sans son, sous-titres incrustés) dans `public/videos/` (`<id>.mp4` + `<id>.jpg`). Lecture au clic seulement, via `VideoSlot` (`src/components/explain/Explainers.tsx`). Liste et transcriptions : `src/data/videos.ts`. Pour les régénérer : `python3 scripts/videos/make_videos.py public/videos` (Pillow, ffmpeg et rsvg-convert requis).
+
+## Versions
+
+| Version | Contenu | Accès |
+| ------- | ------- | ----- |
+| **v3** (actuelle) | Tout le contenu de la v2, plus les vidéos, le Cyber Challenge et l’espace « Mon enfant m’a parlé ». Parcours simplifiés, polices auto-hébergées, aucune donnée de situation conservée sur l’appareil. | branche `main` |
+| v2 | Mises en situation, guides par appli, espace « Souffler ». | tag [`v2`](../../tree/v2) |
+| v1 | Première version : accueil, check-up, missions, message, profil. | tag [`v1`](../../tree/v1) |
+
+Pour lancer une ancienne version en local : `git checkout v2` (ou `v1`), puis `npm install` et `npm run dev`. Pour revenir à la version actuelle : `git checkout main`.

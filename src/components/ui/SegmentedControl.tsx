@@ -39,7 +39,7 @@ export function SegmentedControl<T extends string>({ label, value, options, onCh
     <div
       role="radiogroup"
       aria-label={label}
-      className={cn('relative inline-flex rounded-full bg-sunken p-1 ring-1 ring-line ring-inset', block && 'flex w-full', className)}
+      className={cn('relative inline-flex rounded-md bg-sunken p-1 ring-1 ring-line ring-inset', block && 'flex w-full', className)}
     >
       {options.map((o, i) => {
         const active = o.value === value
@@ -56,7 +56,7 @@ export function SegmentedControl<T extends string>({ label, value, options, onCh
             onClick={() => onChange(o.value)}
             onKeyDown={(e) => onKey(e, i)}
             className={cn(
-              'relative z-0 inline-flex flex-1 items-center justify-center gap-1.5 rounded-full font-semibold transition-colors duration-200',
+              'relative z-0 inline-flex flex-1 items-center justify-center gap-1.5 rounded-md font-semibold transition-colors duration-200',
               size === 'sm' ? 'h-9 min-w-9 px-2.5 text-[0.8125rem] whitespace-nowrap xs:px-3' : 'min-h-11 px-4 py-1.5 text-sm leading-tight text-center sm:whitespace-nowrap',
               active ? 'text-fg' : 'text-muted hover:text-fg',
             )}
@@ -64,7 +64,7 @@ export function SegmentedControl<T extends string>({ label, value, options, onCh
             {active && (
               <motion.span
                 layoutId={`seg-${id}`}
-                className="absolute inset-0 -z-10 rounded-full bg-surface shadow-card ring-1 ring-line dark:bg-elevated"
+                className="absolute inset-0 -z-10 rounded-md bg-surface shadow-card ring-1 ring-line dark:bg-elevated"
                 transition={{ type: 'spring', stiffness: 520, damping: 40 }}
               />
             )}

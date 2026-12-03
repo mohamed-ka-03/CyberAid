@@ -2,6 +2,8 @@ import { Ear, Compass, FolderLock, Send, ListChecks, Building2, UserRound, Gradu
 import type { ProfileConfig } from './types'
 import { LINE_112, LINE_3018, LINE_3020 } from './helpLines'
 import { parentScenarios } from './scenarios'
+import { parentChallenges } from './challenges'
+import { talkSteps } from './talk'
 import { capitalize, placeText, sentences, sinceText } from '../lib/text'
 
 export const parentProfile: ProfileConfig = {
@@ -64,10 +66,11 @@ export const parentProfile: ProfileConfig = {
       title: 'Accompagner, pas surveiller.',
       text: 'CyberAid vous aide à comprendre, à poser les bons gestes et à dialoguer avec votre enfant et l’établissement. Rien n’est décidé à votre place, ni à la sienne.',
     },
-    steps: [
-      { title: 'Repérer', text: '4 questions sur les signes observés' },
-      { title: 'Accompagner', text: '5 réflexes, dans l’ordre qui vous convient' },
-      { title: 'Échanger', text: 'Un message structuré pour l’établissement' },
+    journey: [
+      { key: 'understand', title: 'Comprendre', text: 'Faire le point sur ce que vous observez.' },
+      { key: 'protect', title: 'Protéger', text: 'Écouter, rassurer, ne pas aggraver.' },
+      { key: 'act', title: 'Agir', text: 'Conserver les preuves, signaler.' },
+      { key: 'help', title: 'Demander de l’aide', text: 'L’établissement ou le 3018.' },
     ],
     tip: {
       title: 'Réflexe clé',
@@ -157,7 +160,7 @@ export const parentProfile: ProfileConfig = {
         return {
           level: 'attention',
           title: 'Plusieurs signaux méritent votre attention.',
-          text: 'Ce que vous observez justifie d’ouvrir le dialogue avec votre enfant, puis, si besoin, avec l’établissement. Vos 5 réflexes vous guident pas à pas.',
+          text: 'Ce que vous observez justifie d’ouvrir le dialogue avec votre enfant, puis, si besoin, avec l’établissement. Les réflexes proposés vous guident pas à pas.',
         }
       return {
         level: 'calm',
@@ -174,6 +177,33 @@ export const parentProfile: ProfileConfig = {
     scenarios: parentScenarios,
   },
 
+  challenge: {
+    eyebrow: 'Cyber Challenge',
+    title: 'Que répondriez-vous ?',
+    intro: 'Quatre situations très courtes. Un choix, une réponse expliquée, le bon réflexe. Aucun score n’est enregistré.',
+    challenges: parentChallenges,
+  },
+
+  explain: {
+    eyebrow: 'En 30 secondes',
+    title: 'Idées reçues, vraies réponses',
+    intro: 'Touchez une carte pour la retourner.',
+    myths: [
+      { myth: '« Il suffit de lui retirer son téléphone. »', reality: 'Il risque de se taire la prochaine fois pour ne pas perdre son accès. Mieux vaut agir avec lui, pas contre lui.' },
+      { myth: '« S’il ne dit rien, c’est que tout va bien. »', reality: 'Beaucoup d’enfants se taisent par peur ou par honte. Laissez la porte ouverte, sans interrogatoire.' },
+      { myth: '« Je dois contacter les parents de l’auteur. »', reality: 'Cela peut envenimer la situation. Passez plutôt par l’établissement ou le 3018.' },
+      { myth: '« Ce n’est que virtuel. »', reality: 'Les effets sont bien réels : sommeil, humeur, envie d’aller en cours. Prenez-le au sérieux, sans dramatiser.' },
+    ],
+  },
+
+  talk: {
+    eyebrow: 'Mon enfant vient de me parler',
+    title: 'Que faire, maintenant ?',
+    intro: 'Respirez : le fait qu’il ou elle vous en parle est déjà une bonne nouvelle. Voici sept étapes, dans l’ordre, à votre rythme.',
+    reassure: 'Vous n’avez pas à tout régler aujourd’hui.',
+    steps: talkSteps,
+  },
+
   guides: {
     eyebrow: 'Guides des applis',
     title: 'Bloquer, signaler, protéger le compte',
@@ -182,7 +212,7 @@ export const parentProfile: ProfileConfig = {
 
   missions: {
     eyebrow: 'Plan d’accompagnement',
-    title: 'Vos 5 réflexes',
+    title: 'Vos réflexes',
     intro: 'Des gestes concrets pour accompagner votre enfant. Chaque étape peut être annulée ou reprise plus tard.',
     unit: 'étapes',
     doneAll: 'Votre plan est complet. Vous pouvez y revenir à tout moment.',
@@ -192,6 +222,8 @@ export const parentProfile: ProfileConfig = {
         missions: [
           {
             id: 'p-listen',
+            phase: 'protect',
+            videos: ['parent-parole'],
             title: 'Écouter sans juger',
             summary: 'Accueillir la parole de votre enfant avant tout.',
             why: 'Un enfant qui se sent jugé risque de se refermer. Votre calme lui montre qu’il peut compter sur vous.',
@@ -200,6 +232,7 @@ export const parentProfile: ProfileConfig = {
           },
           {
             id: 'p-blame',
+            phase: 'protect',
             title: 'Ne pas culpabiliser',
             summary: 'Rappeler que ce n’est pas sa faute.',
             why: 'La honte est un frein majeur. Confisquer le téléphone peut être vécu comme une punition et dissuader de parler à nouveau.',
@@ -208,6 +241,7 @@ export const parentProfile: ProfileConfig = {
           },
           {
             id: 'p-proof',
+            phase: 'act',
             title: 'Garder les preuves',
             summary: 'Conserver des traces datées.',
             why: 'Captures, liens et noms de comptes seront utiles pour l’établissement, les plateformes ou un éventuel dépôt de plainte.',
@@ -218,6 +252,7 @@ export const parentProfile: ProfileConfig = {
           },
           {
             id: 'p-reply',
+            phase: 'protect',
             title: 'Ne pas répondre à l’agresseur',
             summary: 'Ne pas intervenir directement en ligne ni auprès de l’auteur.',
             why: 'Une confrontation peut aggraver la situation pour votre enfant. Passez par l’établissement et les canaux officiels.',
@@ -227,6 +262,7 @@ export const parentProfile: ProfileConfig = {
           },
           {
             id: 'p-school',
+            phase: 'help',
             title: 'Prévenir l’établissement',
             summary: 'Informer le collège pour qu’il puisse agir.',
             why: 'L’établissement peut agir lorsque la situation implique des élèves, même si elle se déroule en ligne ou hors des cours.',
@@ -240,6 +276,7 @@ export const parentProfile: ProfileConfig = {
         missions: [
           {
             id: 'p-w-value',
+            phase: 'protect',
             title: 'Valoriser sa démarche',
             summary: 'Votre enfant a bien fait de vous en parler.',
             why: 'Les témoins se taisent souvent par peur d’être exposés. Votre reconnaissance l’encourage à rester attentif.',
@@ -248,6 +285,7 @@ export const parentProfile: ProfileConfig = {
           },
           {
             id: 'p-w-relay',
+            phase: 'protect',
             title: 'L’aider à ne pas relayer',
             summary: 'Ne pas liker, ne pas partager, ne pas commenter.',
             why: 'Le public alimente le harcèlement. Ne pas relayer, c’est déjà agir.',
@@ -256,6 +294,7 @@ export const parentProfile: ProfileConfig = {
           },
           {
             id: 'p-w-support',
+            phase: 'act',
             title: 'Encourager un soutien discret',
             summary: 'Un message privé à la personne visée peut beaucoup.',
             why: 'Se sentir soutenu·e réduit l’isolement de la victime, sans exposer votre enfant.',
@@ -265,6 +304,7 @@ export const parentProfile: ProfileConfig = {
           },
           {
             id: 'p-w-report',
+            phase: 'act',
             title: 'Signaler ensemble',
             summary: 'Le signalement sur les plateformes est anonyme.',
             why: 'Les plateformes peuvent supprimer les contenus et suspendre les comptes.',
@@ -274,6 +314,7 @@ export const parentProfile: ProfileConfig = {
           },
           {
             id: 'p-w-school',
+            phase: 'help',
             title: 'Informer l’établissement',
             summary: 'Discrètement, en protégeant votre enfant.',
             why: 'L’établissement peut protéger la personne visée. Vous pouvez demander que le nom de votre enfant ne soit pas cité.',
@@ -366,21 +407,21 @@ export const parentProfile: ProfileConfig = {
 
   profile: {
     title: 'Espace',
-    identity: 'Aucune information personnelle n’est demandée. Votre progression reste sur cet appareil.',
+    identity: 'Aucune information personnelle n’est demandée, et rien de votre parcours n’est conservé.',
     privacyNote: 'L’espace Parent ne donne accès à aucune réponse de l’espace Jeune. Les deux parcours sont séparés.',
     badges: [
       { id: 'plan', label: 'Plan lancé', description: 'Première étape réalisée', icon: ListChecks, earned: (p) => p.done.length >= 1 },
       { id: 'listen', label: 'Écoute', description: 'Écouter sans juger', icon: Ear, earned: (p) => p.done.includes('p-listen') || p.done.includes('p-w-value') },
       { id: 'proof', label: 'Preuves gardées', description: 'Traces conservées', icon: FolderLock, earned: (p) => p.done.includes('p-proof') },
       { id: 'message', label: 'Message prêt', description: 'Un message préparé', icon: Send, earned: (p) => p.messageCopied },
-      { id: 'all', label: 'Plan complet', description: 'Les 5 réflexes d’un parcours', icon: Compass, earned: (p) => p.tracksComplete >= 1 },
+      { id: 'all', label: 'Plan complet', description: 'Toutes les étapes d’un parcours', icon: Compass, earned: (p) => p.tracksComplete >= 1 },
     ],
   },
 
   helpLines: [LINE_3018, LINE_3020, LINE_112],
 
   labels: {
-    nav: { home: 'Accueil', checkup: 'Check-up', missions: 'Réflexes', message: 'Message', profile: 'Espace', situations: 'Situations', guides: 'Guides applis' },
+    nav: { home: 'Accueil', checkup: 'Check-up', missions: 'Réflexes', message: 'Message', profile: 'Espace', situations: 'Situations', guides: 'Guides applis', challenge: 'Cyber Challenge', talk: 'Mon enfant m’a parlé', videos: 'Vidéos' },
     quickExit: 'Quitter vite',
     continue: 'Continuer',
     back: 'Retour',

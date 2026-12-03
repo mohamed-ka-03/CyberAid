@@ -33,8 +33,8 @@ export default function Guides() {
 
       <ul className="mb-8 grid gap-3 sm:grid-cols-3">
         {basics.map(({ icon: Icon, title, text }) => (
-          <li key={title} className="flex gap-3 rounded-2xl border border-line bg-surface p-4">
-            <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent-text">
+          <li key={title} className="flex gap-3 rounded-lg border border-line bg-surface p-4">
+            <span className="grid size-9 shrink-0 place-items-center rounded-md bg-accent-soft text-accent-text">
               <Icon className="size-[1.1rem]" aria-hidden />
             </span>
             <span>
@@ -58,7 +58,7 @@ export default function Guides() {
                     aria-current={active ? 'page' : undefined}
                     onClick={() => navigate('guides', g.id, { replace: true })}
                     className={cn(
-                      'flex h-full min-h-12 w-full flex-col items-center justify-center gap-1 rounded-2xl border px-2 py-2.5 text-center transition-colors lg:flex-row lg:justify-start lg:gap-3 lg:px-3 lg:text-left',
+                      'flex h-full min-h-12 w-full flex-col items-center justify-center gap-1 rounded-lg border px-2 py-2.5 text-center transition-colors lg:flex-row lg:justify-start lg:gap-3 lg:px-3 lg:text-left',
                       active ? 'border-accent bg-accent-soft text-accent-text' : 'border-line bg-surface text-fg hover:border-line-strong',
                     )}
                   >
@@ -138,7 +138,7 @@ export default function Guides() {
               </ul>
             </Card>
 
-            <div className="flex flex-col gap-3 rounded-2xl border border-line p-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-col gap-3 rounded-lg border border-line p-4 sm:flex-row sm:items-center sm:justify-between">
               <p className="text-[0.8125rem] text-muted">
                 Les noms des menus peuvent changer selon la version de l’appli.
               </p>
@@ -146,7 +146,7 @@ export default function Guides() {
                 href={guide.help}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-11 shrink-0 items-center gap-1.5 self-start rounded-full border border-line-strong px-4 text-sm font-semibold text-fg transition-colors hover:border-accent hover:text-accent-text sm:self-auto"
+                className="inline-flex h-11 shrink-0 items-center gap-1.5 self-start rounded-md border border-line-strong px-4 text-sm font-semibold text-fg transition-colors hover:border-accent hover:text-accent-text sm:self-auto"
               >
                 Aide officielle {guide.name}
                 <ArrowUpRight className="size-4" aria-hidden />
@@ -154,7 +154,7 @@ export default function Guides() {
               </a>
             </div>
 
-            <div className="flex gap-3 rounded-2xl bg-warning-soft p-4">
+            <div className="flex gap-3 rounded-lg bg-warning-soft p-4">
               <ShieldAlert className="mt-0.5 size-5 shrink-0 text-warning-text" aria-hidden />
               <p className="text-[0.9375rem] text-fg">
                 <strong className="font-semibold">{tu ? 'Contenu grave ou la plateforme ne fait rien ?' : 'Contenu grave ou plateforme inactive ?'}</strong>{' '}

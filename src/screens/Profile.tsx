@@ -6,8 +6,7 @@ import { storage } from '../lib/storage'
 import { cn } from '../lib/utils'
 import { SignalArcs } from '../components/art/Signal'
 import { PageHeader, ThemeSelector, HelpLineCard } from '../components/ui/shared'
-import { Badge, Card, EmptyState, SectionTitle, Switch } from '../components/ui/misc'
-import { SegmentedControl } from '../components/ui/SegmentedControl'
+import { Badge, Card, EmptyState, SectionTitle } from '../components/ui/misc'
 import { Button } from '../components/ui/Button'
 import { Modal } from '../components/ui/Modal'
 import { useToast } from '../components/ui/Toast'
@@ -24,10 +23,11 @@ export default function Profile() {
   const doneMissions = allMissions.filter((m) => done.includes(m.id))
 
   const reset = () => {
-    storage.clear()
+    storage.clearAll()
+    storage.writeTheme(state.themePref)
     dispatch({ type: 'reset' })
     setConfirm(false)
-    toast({ tone: 'success', title: 'Données effacées', text: 'La progression des deux espaces a été supprimée de cet appareil.' })
+    toast({ tone: 'success', title: 'Tout est effacé', text: 'Réponses, missions et défis des deux espaces ont été supprimés.' })
   }
 
   return (
@@ -37,9 +37,9 @@ export default function Profile() {
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-2 lg:gap-8 xl:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
         {/* Identité + progression */}
         <div className="space-y-6">
-          <section className="relative overflow-hidden rounded-[1.75rem] bg-ink p-6 text-ink-fg md:p-7" aria-labelledby="identity">
+          <section className="relative overflow-hidden rounded-lg bg-ink p-6 text-ink-fg md:p-7" aria-labelledby="identity">
             <div className="flex items-center gap-5">
-              <div className="w-28 shrink-0 rounded-2xl bg-white/[0.06] p-2.5 [--border:rgb(255_255_255/0.14)] [--text:#fff]">
+              <div className="w-28 shrink-0 rounded-lg bg-white/[0.06] p-2.5 [--border:rgb(255_255_255/0.14)] [--text:#fff]">
                 <SignalArcs total={current.total} done={current.done} label={`${current.done} sur ${current.total}`} />
               </div>
               <div className="min-w-0">
@@ -135,53 +135,21 @@ export default function Profile() {
           </Card>
 
           <Card className="p-5">
-            <SectionTitle>Rappels</SectionTitle>
-            <Switch
-              id="reminders"
-              checked={ps.reminders.enabled}
-              onChange={(enabled) => dispatch({ type: 'reminders', value: { enabled } })}
-              label={tu ? 'Me rappeler de reprendre' : 'Me rappeler de reprendre le plan'}
-              description="Discret : le rappel n’affiche que « CyberAid », jamais le sujet."
-            />
-            {ps.reminders.enabled && (
-              <div className="mt-2">
-                <SegmentedControl<'3d' | '7d'>
-                  label="Fréquence"
-                  size="sm"
-                  block
-                  value={ps.reminders.cadence}
-                  onChange={(cadence) => dispatch({ type: 'reminders', value: { cadence } })}
-                  options={[
-                    { value: '3d', label: 'Dans 3 jours' },
-                    { value: '7d', label: 'Dans 1 semaine' },
-                  ]}
-                />
-              </div>
-            )}
-            <p className="mt-3 flex items-start gap-2 rounded-xl bg-sunken p-3 text-xs text-muted">
-              <FlaskConical className="mt-px size-3.5 shrink-0" aria-hidden />
-              Démonstration : aucune notification n’est réellement programmée. Pas de série, pas de compteur quotidien.
-            </p>
-          </Card>
-
-          <Card className="p-5">
             <SectionTitle>Confidentialité</SectionTitle>
             <p className="flex gap-2.5 text-sm text-fg">
               <ShieldCheck className="mt-0.5 size-4 shrink-0 text-success-text" aria-hidden />
-              {config.profile.privacyNote}
+              {tu
+                ? 'Tes réponses, tes missions et tes messages restent uniquement dans cette page. Si tu fermes ou recharges, tout disparaît.'
+                : 'Les réponses, les étapes et les messages restent uniquement dans cette page. Fermer ou recharger efface tout.'}
             </p>
-            <div className="mt-2 border-t border-line">
-              <Switch
-                id="remember"
-                checked={state.remember}
-                onChange={(value) => dispatch({ type: 'remember', value })}
-                label="Mémoriser la progression sur cet appareil"
-                description="Seules les missions faites sont gardées. Jamais les réponses ni les messages."
-              />
-            </div>
+            <ul className="mt-3 space-y-1.5 text-[0.8125rem] text-muted">
+              <li>• Pas de compte, pas de suivi, pas de cookie publicitaire.</li>
+              <li>• Aucune donnée de situation n’est envoyée à un serveur.</li>
+              <li>• Seul le réglage du thème (clair / sombre) est gardé sur {tu ? 'ton' : 'votre'} appareil.</li>
+            </ul>
             <div className="mt-3 flex flex-col gap-2 sm:flex-row">
               <Button variant="secondary" size="sm" icon={<Trash2 className="size-4" aria-hidden />} onClick={() => setConfirm(true)}>
-                Effacer mes données
+                Tout effacer maintenant
               </Button>
             </div>
             <p className="mt-4 flex gap-2.5 text-[0.8125rem] text-muted">
@@ -200,9 +168,9 @@ export default function Profile() {
             </div>
           </section>
 
-          <p className="flex gap-2 rounded-2xl border border-dashed border-line-strong p-4 text-xs text-muted">
+          <p className="flex gap-2 rounded-lg border border-dashed border-line-strong p-4 text-xs text-muted">
             <FlaskConical className="size-4 shrink-0" aria-hidden />
-            Version de démonstration. CyberAid ne transmet aucune donnée : pas de serveur, pas de compte, pas d’envoi automatique.
+            Prototype de PFE. CyberAid ne transmet aucune donnée : pas de serveur, pas de compte, pas d’envoi automatique.
           </p>
         </div>
       </div>
@@ -212,8 +180,8 @@ export default function Profile() {
         onClose={() => setConfirm(false)}
         role="alertdialog"
         size="sm"
-        title="Effacer toutes les données ?"
-        description="La progression des espaces Jeune et Parent sera supprimée de cet appareil. Cette action est définitive."
+        title="Tout effacer maintenant ?"
+        description="Réponses, missions, défis et messages des espaces Jeune et Parent seront effacés de cette page. Le thème est conservé."
         footer={
           <>
             <Button variant="secondary" onClick={() => setConfirm(false)} data-autofocus>

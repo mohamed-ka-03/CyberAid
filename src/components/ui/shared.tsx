@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react'
 import { Check, Phone, Monitor, Sun, Moon, ArrowUpRight } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
-import { motion } from 'motion/react'
 import type { HelpLine } from '../../data/types'
 import { cn } from '../../lib/utils'
 import { useApp, type ThemePref } from '../../state/AppState'
@@ -17,30 +16,16 @@ export function PageHeader({ eyebrow, title, intro, aside, squiggle }: { eyebrow
       </div>
       <h1 className="max-w-[18ch] text-balance font-display text-title text-fg">
         {title}
-        {squiggle && <Squiggle />}
       </h1>
+      {squiggle && <Squiggle />}
       {intro && <p className="mt-3 max-w-[var(--container-prose)] text-[1.0625rem] text-pretty text-muted">{intro}</p>}
     </header>
   )
 }
 
-/** Trait expressif sous les titres (Jeune uniquement). */
+/** Filet éditorial sous les titres : sobre, aux couleurs du profil. */
 export function Squiggle({ className }: { className?: string }) {
-  const { config } = useApp()
-  if (config.id !== 'young') return null
-  return (
-    <svg viewBox="0 0 120 12" className={cn('mt-1 block h-3 w-24 text-accent md:w-28', className)} aria-hidden fill="none">
-      <motion.path
-        d="M2 8c12-6 22-6 30 0s18 6 28 0 20-6 30 0 18 5 28-1"
-        stroke="currentColor"
-        strokeWidth="4"
-        strokeLinecap="round"
-        initial={{ pathLength: 0 }}
-        animate={{ pathLength: 1 }}
-        transition={{ duration: 0.7, delay: 0.15, ease: [0.2, 0.8, 0.2, 1] }}
-      />
-    </svg>
-  )
+  return <span className={cn('mt-3 block h-[3px] w-12 bg-accent', className)} aria-hidden />
 }
 
 /* ---------- ContactCard (destinataire sélectionnable) -------------------- */
@@ -52,11 +37,11 @@ export function ContactCard({ icon: Icon, label, description, selected, onSelect
       aria-checked={selected}
       onClick={onSelect}
       className={cn(
-        'group relative flex min-h-[6.5rem] flex-col items-start gap-2 rounded-2xl border p-3.5 text-left transition-[border-color,background-color,box-shadow] duration-200',
+        'group relative flex min-h-[6.5rem] flex-col items-start gap-2 rounded-lg border p-3.5 text-left transition-[border-color,background-color,box-shadow] duration-200',
         selected ? 'border-accent bg-accent-soft shadow-[0_0_0_1px_var(--accent)]' : 'border-line bg-surface hover:border-line-strong hover:bg-sunken/40',
       )}
     >
-      <span className={cn('grid size-9 place-items-center rounded-xl transition-colors', selected ? 'bg-accent text-accent-fg' : 'bg-sunken text-muted group-hover:text-fg')}>
+      <span className={cn('grid size-9 place-items-center rounded-md transition-colors', selected ? 'bg-accent text-accent-fg' : 'bg-sunken text-muted group-hover:text-fg')}>
         <Icon className="size-[1.1rem]" aria-hidden />
       </span>
       <span>
@@ -82,13 +67,13 @@ export function HelpLineCard({ line, emphasis }: { line: HelpLine; emphasis?: bo
     <a
       href={line.tel}
       className={cn(
-        'group flex items-center gap-3 rounded-2xl border p-3.5 transition-colors xs:gap-4 xs:p-4',
+        'group flex items-center gap-3 rounded-lg border p-3.5 transition-colors xs:gap-4 xs:p-4',
         emphasis ? 'border-accent-line bg-accent-soft hover:border-accent' : 'border-line bg-surface hover:border-line-strong',
       )}
     >
       <span
         className={cn(
-          'grid h-12 min-w-14 place-items-center rounded-xl px-2 font-display text-lg tabular-nums',
+          'grid h-12 min-w-14 place-items-center rounded-md px-2 font-display text-lg tabular-nums',
           line.urgent ? 'bg-danger-soft text-danger-text' : emphasis ? 'bg-accent text-accent-fg' : 'bg-sunken text-fg',
         )}
       >
@@ -112,9 +97,9 @@ export function HelpStrip({ line, label }: { line: HelpLine; label: string }) {
   return (
     <a
       href={line.tel}
-      className="flex items-center gap-3 rounded-2xl border border-line bg-surface p-3 pr-4 transition-colors hover:border-accent-line"
+      className="flex items-center gap-3 rounded-lg border border-line bg-surface p-3 pr-4 transition-colors hover:border-accent-line"
     >
-      <span className="grid size-10 place-items-center rounded-xl bg-accent-soft text-accent-text">
+      <span className="grid size-10 place-items-center rounded-md bg-accent-soft text-accent-text">
         <Phone className="size-[1.1rem]" aria-hidden />
       </span>
       <span className="min-w-0 flex-1 text-sm">
@@ -141,5 +126,18 @@ export function ThemeSelector() {
         { value: 'dark', label: 'Sombre', icon: <Moon className="size-4" aria-hidden /> },
       ]}
     />
+  )
+}
+
+/** Orientation pour un contenu intime ou illégal : signalement externe, jamais envoyé depuis l’appli. */
+export function ContentReportNote({ tu }: { tu: boolean }) {
+  return (
+    <p className="text-[0.9375rem] text-muted">
+      {tu ? 'Une photo ou une vidéo intime a circulé ? Le 3018 peut la faire retirer. Tu peux aussi la signaler sur ' : 'Une image ou une vidéo intime a circulé ? Le 3018 peut la faire retirer. Vous pouvez aussi la signaler sur '}
+      <a href="https://www.pointdecontact.net" target="_blank" rel="noopener noreferrer" className="font-semibold text-accent-text underline underline-offset-4">
+        pointdecontact.net
+      </a>
+      .
+    </p>
   )
 }

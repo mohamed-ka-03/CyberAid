@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useReducer, type ReactNode } from 'react'
-import type { EntryContext, MissionTrack, ProfileId } from '../data/types'
+import type { ChoiceTone, EntryContext, MissionTrack, ProfileId } from '../data/types'
 import { profiles } from '../data/profiles'
 import { storage } from '../lib/storage'
 
@@ -19,26 +19,32 @@ export interface CheckupState {
   answers: Record<string, string[]>
 }
 
+/**
+ * Tout ce qui touche à la situation de la personne vit ICI, en mémoire, et nulle part ailleurs.
+ * Rechargement, fermeture de l’onglet ou « Quitter vite » = tout disparaît.
+ */
 export interface ProfileState {
   context: EntryContext | null
   track: MissionTrack
   missions: Record<string, MissionProgress>
   checkup: CheckupState
   messageCopied: boolean
-  reminders: { enabled: boolean; cadence: '3d' | '7d' }
+  /** Défis « Cyber Challenge » joués pendant cette visite : id → repère de la réponse choisie. */
+  challenges: Record<string, ChoiceTone>
+  /** Étapes cochées du parcours « Mon enfant vient de me parler ». */
+  guideDone: string[]
 }
 
 export interface AppState {
   profile: ProfileId
+  /** Seule préférence conservée sur l’appareil (réglage purement visuel). */
   themePref: ThemePref
-  remember: boolean
   byProfile: Record<ProfileId, ProfileState>
 }
 
 type Action =
   | { type: 'profile'; profile: ProfileId }
   | { type: 'theme'; pref: ThemePref }
-  | { type: 'remember'; value: boolean }
   | { type: 'context'; context: EntryContext }
   | { type: 'track'; track: MissionTrack }
   | { type: 'step'; id: string; index: number; total: number }
@@ -47,7 +53,9 @@ type Action =
   | { type: 'checkup-go'; step: number }
   | { type: 'checkup-reset' }
   | { type: 'message-copied' }
-  | { type: 'reminders'; value: Partial<ProfileState['reminders']> }
+  | { type: 'challenge'; id: string; tone: ChoiceTone }
+  | { type: 'challenges-reset' }
+  | { type: 'guide-step'; id: string }
   | { type: 'reset' }
 
 const freshCheckup = (): CheckupState => ({ step: -1, dir: 1, answers: {} })
@@ -58,26 +66,15 @@ const freshProfile = (): ProfileState => ({
   missions: {},
   checkup: freshCheckup(),
   messageCopied: false,
-  reminders: { enabled: false, cadence: '3d' },
+  challenges: {},
+  guideDone: [],
 })
 
-const initial = (): AppState => {
-  const base: AppState = {
-    profile: 'young',
-    themePref: 'system',
-    remember: true,
-    byProfile: { young: freshProfile(), parent: freshProfile() },
-  }
-  const saved = storage.read()
-  if (!saved) return base
-  const merge = (id: ProfileId): ProfileState => ({ ...base.byProfile[id], ...(saved.byProfile?.[id] ?? {}), checkup: freshCheckup() })
-  return {
-    profile: saved.profile === 'parent' ? 'parent' : 'young',
-    themePref: saved.themePref ?? 'system',
-    remember: saved.remember ?? true,
-    byProfile: { young: merge('young'), parent: merge('parent') },
-  }
-}
+const initial = (): AppState => ({
+  profile: 'young',
+  themePref: storage.readTheme(),
+  byProfile: { young: freshProfile(), parent: freshProfile() },
+})
 
 /** Toutes les mises à jour ne touchent QUE le profil actif : aucune fuite entre espaces. */
 const patch = (s: AppState, fn: (p: ProfileState) => ProfileState): AppState => ({
@@ -91,8 +88,6 @@ function reducer(s: AppState, a: Action): AppState {
       return { ...s, profile: a.profile }
     case 'theme':
       return { ...s, themePref: a.pref }
-    case 'remember':
-      return { ...s, remember: a.value }
     case 'context':
       return patch(s, (p) => ({
         ...p,
@@ -128,8 +123,12 @@ function reducer(s: AppState, a: Action): AppState {
       return patch(s, (p) => ({ ...p, checkup: freshCheckup() }))
     case 'message-copied':
       return patch(s, (p) => ({ ...p, messageCopied: true }))
-    case 'reminders':
-      return patch(s, (p) => ({ ...p, reminders: { ...p.reminders, ...a.value } }))
+    case 'challenge':
+      return patch(s, (p) => ({ ...p, challenges: { ...p.challenges, [a.id]: a.tone } }))
+    case 'challenges-reset':
+      return patch(s, (p) => ({ ...p, challenges: {} }))
+    case 'guide-step':
+      return patch(s, (p) => ({ ...p, guideDone: p.guideDone.includes(a.id) ? p.guideDone.filter((x) => x !== a.id) : [...p.guideDone, a.id] }))
     case 'reset':
       return { ...s, byProfile: { young: freshProfile(), parent: freshProfile() } }
   }
@@ -145,10 +144,10 @@ const AppContext = createContext<Ctx | null>(null)
 export function AppProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(reducer, undefined, initial)
 
-  // Persistance minimale : progression des missions + préférences. Jamais les réponses ni les brouillons.
+  // Seul le thème est écrit sur l’appareil. Le reste du parcours reste en mémoire.
   useEffect(() => {
-    storage.write(state)
-  }, [state])
+    storage.writeTheme(state.themePref)
+  }, [state.themePref])
 
   // Application du thème + profil sur <html>
   useEffect(() => {
@@ -157,7 +156,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const apply = () => {
       const dark = state.themePref === 'dark' || (state.themePref === 'system' && mq.matches)
       root.dataset.theme = dark ? 'dark' : 'light'
-      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#0B1220' : '#F6F8FC')
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#141A24' : '#F7F3EC')
     }
     apply()
     mq.addEventListener('change', apply)
@@ -203,4 +202,13 @@ export function useProgress() {
     const badges = config.profile.badges.map((b) => ({ ...b, isEarned: b.earned(snapshot) }))
     return { byTrack, current, done, badges }
   }, [config, ps])
+}
+
+/** Questions du check-up pour le point d’entrée choisi (certaines ne concernent qu’un seul parcours). */
+export function useQuestions() {
+  const { config, ps } = useApp()
+  return useMemo(
+    () => config.checkup.questions.filter((q) => !q.onlyFor || (ps.context !== null && q.onlyFor.includes(ps.context))),
+    [config, ps.context],
+  )
 }
