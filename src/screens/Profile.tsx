@@ -37,9 +37,9 @@ export default function Profile() {
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-2 lg:gap-8 xl:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
         {/* Identité + progression */}
         <div className="space-y-6">
-          <section className="relative overflow-hidden rounded-lg bg-ink p-6 text-ink-fg md:p-7" aria-labelledby="identity">
+          <section className="relative overflow-hidden rounded-[1.75rem] bg-ink p-6 text-ink-fg md:p-7" aria-labelledby="identity">
             <div className="flex items-center gap-5">
-              <div className="w-28 shrink-0 rounded-lg bg-white/[0.06] p-2.5 [--border:rgb(255_255_255/0.14)] [--text:#fff]">
+              <div className="w-28 shrink-0 rounded-2xl bg-white/[0.06] p-2.5 [--border:rgb(255_255_255/0.14)] [--text:#fff]">
                 <SignalArcs total={current.total} done={current.done} label={`${current.done} sur ${current.total}`} />
               </div>
               <div className="min-w-0">
@@ -53,7 +53,7 @@ export default function Profile() {
             <p className="mt-5 border-t border-white/15 pt-4 text-sm opacity-80">{config.profile.identity}</p>
           </section>
 
-          <Card className="p-5">
+          <Card reveal={0.05} className="p-5">
             <SectionTitle
               action={
                 <Button variant="ghost" size="sm" className="-mr-3" onClick={() => navigate('missions')} iconRight={<ArrowRight className="size-4" aria-hidden />}>
@@ -109,7 +109,7 @@ export default function Profile() {
             )}
           </Card>
 
-          <Card className="p-5">
+          <Card reveal={0.1} className="p-5">
             <SectionTitle action={<span className="text-xs font-semibold text-muted tabular-nums">{earned}/{badges.length}</span>}>
               {tu ? 'Badges' : 'Repères'}
             </SectionTitle>
@@ -128,13 +128,13 @@ export default function Profile() {
 
         {/* Préférences */}
         <div className="space-y-6">
-          <Card className="p-5">
+          <Card reveal={0} className="p-5">
             <SectionTitle>Apparence</SectionTitle>
             <ThemeSelector />
             <p className="mt-2 text-xs text-muted">« Auto » suit le réglage de {tu ? 'ton' : 'votre'} appareil.</p>
           </Card>
 
-          <Card className="p-5">
+          <Card reveal={0.05} className="p-5">
             <SectionTitle>Confidentialité</SectionTitle>
             <p className="flex gap-2.5 text-sm text-fg">
               <ShieldCheck className="mt-0.5 size-4 shrink-0 text-success-text" aria-hidden />
@@ -168,7 +168,7 @@ export default function Profile() {
             </div>
           </section>
 
-          <p className="flex gap-2 rounded-lg border border-dashed border-line-strong p-4 text-xs text-muted">
+          <p className="flex gap-2 rounded-2xl border border-dashed border-line-strong p-4 text-xs text-muted">
             <FlaskConical className="size-4 shrink-0" aria-hidden />
             Prototype de PFE. CyberAid ne transmet aucune donnée : pas de serveur, pas de compte, pas d’envoi automatique.
           </p>

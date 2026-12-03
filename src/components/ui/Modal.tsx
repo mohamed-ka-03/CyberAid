@@ -95,7 +95,7 @@ export function Modal({ open, onClose, title, eyebrow, description, children, fo
             transition={{ duration: desktop ? 0.2 : 0.28, ease: [0.2, 0.8, 0.2, 1] }}
             className={cn(
               'relative flex max-h-[92dvh] w-full flex-col overflow-hidden bg-elevated shadow-overlay outline-none',
-              'rounded-t-[1.75rem] md:rounded-lg md:border md:border-line',
+              'rounded-t-[1.75rem] md:rounded-[1.75rem] md:border md:border-line',
               widths[size],
             )}
           >

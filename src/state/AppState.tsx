@@ -156,7 +156,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const apply = () => {
       const dark = state.themePref === 'dark' || (state.themePref === 'system' && mq.matches)
       root.dataset.theme = dark ? 'dark' : 'light'
-      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#141A24' : '#F7F3EC')
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#0B1220' : '#F6F8FC')
     }
     apply()
     mq.addEventListener('change', apply)

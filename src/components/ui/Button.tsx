@@ -6,13 +6,13 @@ type Variant = 'primary' | 'secondary' | 'ghost' | 'ink' | 'danger' | 'soft'
 type Size = 'sm' | 'md' | 'lg'
 
 const base =
-  'relative inline-flex select-none items-center justify-center gap-2 rounded-md font-semibold whitespace-nowrap ' +
+  'relative inline-flex select-none items-center justify-center gap-2 rounded-full font-semibold whitespace-nowrap ' +
   'transition-[background-color,color,border-color,box-shadow,transform] duration-200 ease-out-soft ' +
   'active:scale-[0.98] disabled:cursor-not-allowed aria-disabled:cursor-not-allowed'
 
 const variants: Record<Variant, string> = {
   primary:
-    'bg-accent text-accent-fg hover:bg-accent-hover disabled:bg-sunken disabled:text-faint disabled:shadow-none aria-disabled:bg-sunken aria-disabled:text-faint',
+    'bg-accent text-accent-fg shadow-xs hover:bg-accent-hover disabled:bg-sunken disabled:text-faint disabled:shadow-none aria-disabled:bg-sunken aria-disabled:text-faint',
   secondary:
     'bg-surface text-fg border border-line-strong hover:border-accent hover:text-accent-text disabled:text-faint disabled:border-line',
   ghost: 'text-muted hover:text-fg hover:bg-sunken disabled:text-faint',
@@ -54,7 +54,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     >
       {loading ? <LoaderCircle className="size-[1.15em] animate-spin" aria-hidden /> : icon}
       <span className={cn(loading && 'opacity-80')}>{children}</span>
-      {iconRight}
+      {iconRight && <span className="btn-arrow inline-flex">{iconRight}</span>}
     </button>
   )
 })

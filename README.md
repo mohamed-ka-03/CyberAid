@@ -85,7 +85,7 @@ npm run preview   # sert le build sur http://localhost:4173
 - [Tailwind CSS v4](https://tailwindcss.com/) : design tokens en variables CSS
 - [Motion](https://motion.dev/) : micro-interactions et transitions
 - [Lucide](https://lucide.dev/) : icônes
-- [Fontsource](https://fontsource.org/) : polices Young Serif et Atkinson Hyperlegible Next, auto-hébergées
+- [Fontsource](https://fontsource.org/) : polices Bricolage Grotesque (titres) et Inter (texte), auto-hébergées
 
 ## Structure
 
@@ -150,7 +150,7 @@ Des captures mobiles et desktop (clair et sombre) sont disponibles dans le dossi
 - Réponses du check-up, missions, défis, brouillons de message : **en mémoire uniquement** (perdus au rechargement).
 - Seules deux préférences d'affichage sont conservées (`localStorage`) : le thème (`cyberaid:theme`) et la barre latérale repliée (`cyberaid:sidebar`). L'ancienne clé `cyberaid:v1` est supprimée au démarrage.
 - Polices auto-hébergées (`@fontsource`) : aucune requête vers un service externe.
-- Vidéos : 9 shorts verticaux (15–40 s, sans son, sous-titres incrustés) dans `public/videos/` (`<id>.mp4` + `<id>.jpg`). Lecture au clic seulement, via `VideoSlot` (`src/components/explain/Explainers.tsx`). Liste et transcriptions : `src/data/videos.ts`. Pour les régénérer : `python3 scripts/videos/make_videos.py public/videos` (Pillow, ffmpeg et rsvg-convert requis).
+- Vidéos : 9 shorts verticaux (15–40 s, sans son, sous-titres incrustés) dans `public/videos/` (`<id>.mp4` + `<id>.jpg`). Lecture au clic seulement, via `VideoSlot` (`src/components/explain/Explainers.tsx`). Liste et transcriptions : `src/data/videos.ts`. Pour les régénérer : `python3 scripts/videos/make_videos.py public/videos` (Pillow et ffmpeg avec libx264 requis ; le chemin de ffmpeg peut être donné par la variable `FFMPEG`). Charte : encre, corail (Jeune), bleu (Parent).
 
 ## Versions
 

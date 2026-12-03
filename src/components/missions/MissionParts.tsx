@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import type { Mission } from '../../data/types'
 import type { MissionProgress } from '../../state/AppState'
 import { cn } from '../../lib/utils'
+import { Tag } from '../ui/misc'
 import { VideoById } from '../explain/Explainers'
 import { Button } from '../ui/Button'
 import { Modal } from '../ui/Modal'
@@ -63,31 +64,77 @@ export function MissionNode({ index, progress, total, size = 'md' }: { index: nu
   )
 }
 
-/* ---------- MissionItem : une étape du parcours ------------------------- */
-export function MissionItem({ mission, index, progress = EMPTY, last, primary, onOpen }: { mission: Mission; index: number; progress?: MissionProgress; last?: boolean; primary?: boolean; onOpen: () => void }) {
-  const doneSteps = progress.steps.filter(Boolean).length
-  const action = progress.status === 'done' ? 'Revoir' : progress.status === 'active' ? 'Continuer' : 'Commencer'
+/* ---------- MissionItem : ligne sur le chemin (mobile/tablette) ---------- */
+export function MissionItem({ mission, index, progress = EMPTY, last, onOpen }: { mission: Mission; index: number; progress?: MissionProgress; last?: boolean; onOpen: () => void }) {
+  const status = statusLabel(progress, mission.steps.length)
   return (
-    <li className="relative flex gap-4 pb-9 last:pb-0">
-      {!last && <span className={cn('absolute top-11 bottom-1 left-[17px] w-0.5', progress.status === 'done' ? 'bg-success/50' : 'bg-line')} aria-hidden />}
-      <MissionNode index={index} progress={progress} total={mission.steps.length} />
-      <div className="min-w-0 flex-1 pt-0.5">
-        <h3 className={cn('font-display text-[1.375rem] leading-tight', progress.status === 'done' ? 'text-muted' : 'text-fg')}>{mission.title}</h3>
-        <p className="mt-1 text-[0.9375rem] text-muted">{mission.summary}</p>
-        <div className="mt-3 flex items-center gap-3">
-          <Button size="sm" variant={primary || progress.status === 'active' ? 'primary' : 'secondary'} onClick={onOpen}>
-            {action}
-            <span className="sr-only"> la mission {index + 1}</span>
-          </Button>
-          {progress.status === 'done' && <span className="text-sm font-semibold text-success-text">Fait</span>}
-          {progress.status === 'active' && (
-            <span className="text-sm text-muted tabular-nums">
-              {doneSteps}/{mission.steps.length}
-            </span>
-          )}
-        </div>
+    <motion.li className="relative flex gap-3.5" initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.35, delay: index * 0.06, ease: [0.2, 0.8, 0.2, 1] }}>
+      {/* le lien entre les missions */}
+      {!last && (
+        <span
+          className={cn('absolute top-11 bottom-[-0.5rem] left-[17px] w-0.5 rounded-full', progress.status === 'done' ? 'bg-success/60' : 'bg-line')}
+          aria-hidden
+        />
+      )}
+      <div className="pt-3">
+        <MissionNode index={index} progress={progress} total={mission.steps.length} />
       </div>
-    </li>
+      <button
+        type="button"
+        onClick={onOpen}
+        className={cn(
+          'group mb-2.5 flex min-h-[4.5rem] flex-1 items-center gap-3 rounded-2xl border p-3.5 pr-3 text-left transition-[border-color,background-color,transform] duration-200',
+          progress.status === 'active' ? 'border-accent-line bg-surface' : 'border-line bg-surface hover:border-line-strong',
+          'hover:-translate-y-px',
+        )}
+      >
+        <span className="min-w-0 flex-1">
+          <span className={cn('block leading-snug font-semibold', progress.status === 'done' ? 'text-muted' : 'text-fg')}>{mission.title}</span>
+          <span className="mt-0.5 block text-[0.8125rem] leading-snug text-muted">{mission.summary}</span>
+          <span className="mt-2 block">
+            <Tag tone={status.tone}>{status.text}</Tag>
+          </span>
+        </span>
+        <ChevronRight className="size-5 shrink-0 text-faint transition-transform group-hover:translate-x-0.5 group-hover:text-fg" aria-hidden />
+        <span className="sr-only">Ouvrir la mission</span>
+      </button>
+    </motion.li>
+  )
+}
+
+/* ---------- MissionCard : carte en grille (desktop) ---------------------- */
+export function MissionCard({ mission, index, progress = EMPTY, onOpen }: { mission: Mission; index: number; progress?: MissionProgress; onOpen: () => void }) {
+  const status = statusLabel(progress, mission.steps.length)
+  const done = progress.steps.filter(Boolean).length
+  return (
+    <motion.li initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: index * 0.06, ease: [0.2, 0.8, 0.2, 1] }}>
+      <button
+        type="button"
+        onClick={onOpen}
+        className={cn(
+          'group flex h-full w-full flex-col rounded-[1.375rem] border bg-surface p-5 text-left shadow-card transition-[border-color,transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-raised',
+          progress.status === 'active' ? 'border-accent-line' : 'border-line hover:border-line-strong',
+        )}
+      >
+        <span className="flex items-center justify-between">
+          <MissionNode index={index} progress={progress} total={mission.steps.length} size="lg" />
+          <Tag tone={status.tone}>{status.text}</Tag>
+        </span>
+        <span className={cn('mt-5 block font-display text-[1.25rem] leading-tight', progress.status === 'done' ? 'text-muted' : 'text-fg')}>
+          {mission.title}
+        </span>
+        <span className="mt-1.5 block flex-1 text-sm text-muted">{mission.summary}</span>
+        <span className="mt-5 flex items-center gap-1.5" aria-hidden>
+          {mission.steps.map((_, i) => (
+            <span key={i} className={cn('h-1 flex-1 rounded-full transition-colors', i < done ? 'bg-accent' : 'bg-line')} />
+          ))}
+        </span>
+        <span className="mt-3 flex items-center justify-between text-[0.8125rem] font-semibold text-muted group-hover:text-fg">
+          {progress.status === 'done' ? 'Revoir' : progress.status === 'active' ? 'Continuer' : 'Commencer'}
+          <ChevronRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
+        </span>
+      </button>
+    </motion.li>
   )
 }
 
@@ -147,11 +194,11 @@ export function MissionSheet({ open, onClose, mission, index, total, progress = 
     >
       <div className="space-y-5 pt-2">
         {mission.videos && mission.videos.length > 0 && (
-          <div className="flex flex-wrap justify-center gap-5 rounded-lg bg-sunken p-4">
+          <div className="flex flex-wrap justify-center gap-5 rounded-2xl bg-sunken p-4">
             {mission.videos.map((id) => (
               <VideoById key={id} id={id} className="mx-0 max-w-[13rem] flex-1" />
             ))}
-          </div>
+        </div>
         )}
 
         <fieldset>
@@ -167,7 +214,7 @@ export function MissionSheet({ open, onClose, mission, index, total, progress = 
                     aria-checked={checked}
                     onClick={() => onToggleStep(i)}
                     className={cn(
-                      'flex min-h-12 w-full items-center gap-3 rounded-md border px-3.5 py-2.5 text-left text-[0.9375rem] transition-colors',
+                      'flex min-h-12 w-full items-center gap-3 rounded-xl border px-3.5 py-2.5 text-left text-[0.9375rem] transition-colors',
                       checked ? 'border-accent-line bg-accent-soft/60' : 'border-line hover:border-line-strong',
                     )}
                   >
@@ -200,7 +247,7 @@ export function MissionSheet({ open, onClose, mission, index, total, progress = 
           <button
             type="button"
             onClick={onGuide}
-            className="group flex w-full items-center gap-3 rounded-md border border-accent-line bg-accent-soft/50 p-3.5 text-left transition-colors hover:border-accent"
+            className="group flex w-full items-center gap-3 rounded-xl border border-accent-line bg-accent-soft/50 p-3.5 text-left transition-colors hover:border-accent"
           >
             <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-accent text-accent-fg">
               <BookOpen className="size-4" aria-hidden />
@@ -214,7 +261,7 @@ export function MissionSheet({ open, onClose, mission, index, total, progress = 
         )}
 
         {mission.caution && (
-          <div className="flex gap-3 rounded-md border border-warning/40 bg-warning-soft p-3.5">
+          <div className="flex gap-3 rounded-xl border border-warning/40 bg-warning-soft p-3.5">
             <TriangleAlert className="mt-0.5 size-[1.1rem] shrink-0 text-warning-text" aria-hidden />
             <p className="text-[0.875rem] text-fg">
               <strong className="font-semibold">Attention : </strong>
@@ -234,7 +281,7 @@ export function MissionSheet({ open, onClose, mission, index, total, progress = 
                 transition={{ duration: 0.22 }}
                 className="overflow-hidden"
               >
-                <div className="flex gap-3 rounded-md bg-success-soft p-4">
+                <div className="flex gap-3 rounded-xl bg-success-soft p-4">
                   <CircleCheck className="mt-0.5 size-5 shrink-0 text-success-text" aria-hidden />
                   <div>
                     <p className="font-semibold text-fg">Mission faite</p>

@@ -120,9 +120,9 @@ function Intro({ onStart }: { onStart: () => void }) {
         <h1 className="max-w-[16ch] font-display text-title text-balance text-fg">{config.checkup.title}</h1>
         <p className="mt-3 max-w-lg text-[1.0625rem] text-muted">{config.checkup.intro}</p>
         {entry && (
-          <p className="mt-5 inline-flex flex-wrap items-center gap-2 rounded-md border border-line bg-surface py-1.5 pr-1.5 pl-3.5 text-sm text-muted">
+          <p className="mt-5 inline-flex flex-wrap items-center gap-2 rounded-full border border-line bg-surface py-1.5 pr-1.5 pl-3.5 text-sm text-muted">
             Point de départ : <strong className="font-semibold text-fg">{entry.title}</strong>
-            <a href="#/accueil" className="rounded-md px-2.5 py-1 font-semibold text-accent-text hover:bg-accent-soft">
+            <a href="#/accueil" className="rounded-full px-2.5 py-1 font-semibold text-accent-text hover:bg-accent-soft">
               Changer
             </a>
           </p>
@@ -270,7 +270,7 @@ function QuestionStep({
               initial={{ opacity: 0, y: -4 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0 }}
-              className="mt-4 flex max-w-xl items-start gap-2 rounded-md bg-danger-soft p-3 text-sm text-danger-text"
+              className="mt-4 flex max-w-xl items-start gap-2 rounded-xl bg-danger-soft p-3 text-sm text-danger-text"
             >
               <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
               {tu
@@ -289,7 +289,7 @@ function QuestionStep({
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.22 }}
-              className="rounded-lg border-l-4 border-accent bg-surface p-4 shadow-card"
+              className="rounded-2xl border-l-4 border-accent bg-surface p-4 shadow-card"
             >
               <p className="flex items-center gap-2 text-xs font-bold tracking-[0.12em] text-accent-text uppercase">
                 <Lightbulb className="size-4" aria-hidden /> {question.tip.title}
@@ -334,7 +334,7 @@ function QuestionStep({
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.22 }}
-              className="rounded-lg border-l-4 border-accent bg-surface p-4 shadow-card"
+              className="rounded-2xl border-l-4 border-accent bg-surface p-4 shadow-card"
             >
               <p className="flex items-center gap-2 text-xs font-bold tracking-[0.12em] text-accent-text uppercase">
                 <Lightbulb className="size-4" aria-hidden /> {question.tip.title}
@@ -383,9 +383,9 @@ function Summary({ onEdit, onRestart }: { onEdit: (s: number) => void; onRestart
         </h1>
 
         {/* Orientation — jamais un diagnostic, jamais d’alarme visuelle */}
-        <section className={cn('mt-6 rounded-lg p-5 ring-1 md:p-6', levels.cls)} aria-labelledby="outcome">
+        <section className={cn('mt-6 rounded-[1.375rem] p-5 ring-1 md:p-6', levels.cls)} aria-labelledby="outcome">
           <div className="flex items-start gap-4">
-            <span className={cn('grid size-11 shrink-0 place-items-center rounded-lg', levels.iconCls)}>
+            <span className={cn('grid size-11 shrink-0 place-items-center rounded-2xl', levels.iconCls)}>
               <Icon className="size-5" aria-hidden />
             </span>
             <div>
@@ -427,7 +427,7 @@ function Summary({ onEdit, onRestart }: { onEdit: (s: number) => void; onRestart
             Effacer
           </Button>
         </div>
-        <ol className="divide-y divide-line rounded-lg border border-line bg-surface">
+        <ol className="divide-y divide-line rounded-[1.375rem] border border-line bg-surface">
           {questions.map((q, i) => {
             const labels = (ps.checkup.answers[q.id] ?? []).map((id) => q.options.find((o) => o.id === id)?.label).filter(Boolean)
             return (

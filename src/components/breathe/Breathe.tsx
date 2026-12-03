@@ -46,9 +46,9 @@ export function BreatheButton({ variant = 'bar' }: { variant?: 'bar' | 'side' })
       aria-label={variant === 'bar' ? label : undefined}
       title={label}
       className={cn(
-        'inline-flex shrink-0 items-center gap-1.5 rounded-md font-semibold whitespace-nowrap transition-colors',
+        'inline-flex shrink-0 items-center gap-1.5 rounded-full font-semibold whitespace-nowrap transition-colors',
         variant === 'bar'
-          ? 'size-11 justify-center text-muted hover:bg-sunken hover:text-fg'
+          ? 'size-10 justify-center text-muted sm:size-11 hover:bg-sunken hover:text-fg'
           : 'h-11 w-full justify-center bg-accent-soft text-sm text-accent-text hover:bg-accent-line/50',
       )}
     >

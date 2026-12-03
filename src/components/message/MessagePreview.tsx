@@ -65,7 +65,7 @@ export function MessagePreview({ text, recipientLabel, edited, address, safety, 
   }
 
   return (
-    <section aria-labelledby={`${id}-t`} className="rounded-lg border border-line bg-surface p-4 shadow-card sm:p-5">
+    <section aria-labelledby={`${id}-t`} className="rounded-[1.75rem] border border-line bg-surface p-4 shadow-card sm:p-5">
       <div className="mb-3 flex items-center justify-between gap-3">
         <h2 id={`${id}-t`} className="eyebrow">
           Aperçu
@@ -76,7 +76,7 @@ export function MessagePreview({ text, recipientLabel, edited, address, safety, 
       </div>
 
       {/* Surface du message */}
-      <div className="dot-grid rounded-lg bg-sunken p-3 sm:p-4">
+      <div className="dot-grid rounded-[1.25rem] bg-sunken p-3 sm:p-4">
         {editing ? (
           <div>
             <label htmlFor={`${id}-ta`} className="sr-only">
@@ -90,7 +90,7 @@ export function MessagePreview({ text, recipientLabel, edited, address, safety, 
               rows={5}
               aria-invalid={empty || undefined}
               aria-describedby={`${id}-count ${empty ? `${id}-err` : ''}`}
-              className="block min-h-40 w-full resize-none rounded-lg border-2 border-accent bg-surface p-4 text-base leading-relaxed text-fg outline-none placeholder:text-faint"
+              className="block min-h-40 w-full resize-none rounded-2xl border-2 border-accent bg-surface p-4 text-base leading-relaxed text-fg outline-none placeholder:text-faint"
               placeholder={tu ? 'Écris ton message…' : 'Rédigez votre message…'}
             />
           </div>
@@ -101,7 +101,7 @@ export function MessagePreview({ text, recipientLabel, edited, address, safety, 
             animate={{ opacity: 1 }}
             transition={{ duration: 0.2 }}
             className={cn(
-              'relative ml-auto max-w-[34rem] rounded-lg rounded-br-md px-4 py-3.5 text-[1rem] leading-relaxed whitespace-pre-wrap shadow-xs',
+              'relative ml-auto max-w-[34rem] rounded-[1.25rem] rounded-br-md px-4 py-3.5 text-[1rem] leading-relaxed whitespace-pre-wrap shadow-xs',
               empty ? 'border-2 border-dashed border-line-strong bg-surface text-faint italic' : 'bg-accent-soft text-fg ring-1 ring-accent-line',
             )}
           >
@@ -179,14 +179,14 @@ export function MessagePreview({ text, recipientLabel, edited, address, safety, 
               className="overflow-hidden"
             >
               {copied === 'ok' ? (
-                <div className="mt-3 flex gap-3 rounded-md bg-success-soft p-3.5">
+                <div className="mt-3 flex gap-3 rounded-xl bg-success-soft p-3.5">
                   <Check className="mt-0.5 size-5 shrink-0 text-success-text" aria-hidden />
                   <p className="text-sm text-fg">
                     <strong className="font-semibold">Copié dans le presse-papiers.</strong> {afterCopy}
                   </p>
                 </div>
               ) : (
-                <div className="mt-3 flex gap-3 rounded-md bg-danger-soft p-3.5" role="alert">
+                <div className="mt-3 flex gap-3 rounded-xl bg-danger-soft p-3.5" role="alert">
                   <CircleAlert className="mt-0.5 size-5 shrink-0 text-danger-text" aria-hidden />
                   <p className="text-sm text-fg">
                     La copie automatique n’a pas fonctionné. Le texte est sélectionné : {tu ? 'utilise' : 'utilisez'} « Copier » de {tu ? 'ton' : 'votre'} appareil.

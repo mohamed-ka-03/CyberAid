@@ -51,11 +51,11 @@ function List() {
             >
               <a
                 href={`#/situations/${sc.id}`}
-                className="group flex h-full flex-col rounded-lg border border-line bg-surface p-5 shadow-card transition-[border-color,transform,box-shadow] duration-200  hover:border-accent-line hover:shadow-raised"
+                className="group flex h-full flex-col rounded-[1.375rem] border border-line bg-surface p-5 shadow-card transition-[border-color,transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-accent-line hover:shadow-raised"
               >
                 <span className="flex items-center justify-between gap-3">
-                  <span className="grid size-11 place-items-center rounded-lg bg-accent-soft text-accent-text">
-                    <Icon className="size-5" aria-hidden />
+                  <span className="grid size-11 place-items-center rounded-2xl bg-accent-soft text-accent-text transition-colors group-hover:bg-accent group-hover:text-accent-fg">
+                    <Icon className="nudge-on-hover size-5" aria-hidden />
                   </span>
                   <Tag>{sc.place}</Tag>
                 </span>
@@ -105,7 +105,7 @@ function Player({ scenario }: { scenario: Scenario }) {
     <div className="mx-auto max-w-2xl">
       <a
         href="#/situations"
-        className="-ml-2 inline-flex h-11 items-center gap-1.5 rounded-md px-2 text-sm font-semibold text-muted transition-colors hover:text-fg"
+        className="-ml-2 inline-flex h-11 items-center gap-1.5 rounded-full px-2 text-sm font-semibold text-muted transition-colors hover:text-fg"
       >
         <ArrowLeft className="size-4" aria-hidden /> Toutes les situations
       </a>
@@ -178,7 +178,7 @@ function StepView({
       <Card className="p-5 md:p-6">
         <p className="text-[1.0625rem] text-fg">{s.narration}</p>
         {s.chat && (
-          <div className="dot-grid mt-4 space-y-2.5 rounded-lg border border-line bg-bg p-3.5" role="group" aria-label="Messages de la situation (fictifs)">
+          <div className="dot-grid mt-4 space-y-2.5 rounded-2xl border border-line bg-bg p-3.5" role="group" aria-label="Messages de la situation (fictifs)">
             {s.chat.map((m, i) => (
               <motion.div
                 key={i}
@@ -188,7 +188,7 @@ function StepView({
                 className="max-w-[85%]"
               >
                 <p className="mb-0.5 pl-3 text-xs font-semibold text-muted">{m.from}</p>
-                <p className="rounded-lg rounded-tl-md bg-surface px-3.5 py-2 text-[0.9375rem] text-fg">{m.text}</p>
+                <p className="rounded-2xl rounded-tl-md bg-surface px-3.5 py-2 text-[0.9375rem] text-fg shadow-xs">{m.text}</p>
                 {m.meta && <p className="mt-0.5 pl-3 text-xs text-muted">{m.meta}</p>}
               </motion.div>
             ))}
@@ -209,7 +209,7 @@ function StepView({
                   aria-pressed={selected}
                   onClick={() => onPick(c.id)}
                   className={cn(
-                    'flex min-h-14 w-full items-center gap-3 rounded-lg border px-4 py-3 text-left text-[0.9375rem] font-medium transition-[border-color,background-color,opacity] duration-200',
+                    'flex min-h-14 w-full items-center gap-3 rounded-2xl border px-4 py-3 text-left text-[0.9375rem] font-medium transition-[border-color,background-color,opacity] duration-200',
                     selected
                       ? cn(tone.box, 'text-fg')
                       : picked
@@ -243,7 +243,7 @@ function StepView({
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.2 }}
-              className={cn('rounded-lg border p-4 md:p-5', tones[choice.tone].box)}
+              className={cn('rounded-2xl border p-4 md:p-5', tones[choice.tone].box)}
             >
               <p className={cn('flex items-center gap-2 font-semibold', tones[choice.tone].text)}>
                 {(() => {
@@ -291,7 +291,7 @@ function Recap({ scenario, picks, onRestart }: { scenario: Scenario; picks: (str
 
   return (
     <div className="space-y-6">
-      <section className="relative overflow-hidden rounded-lg bg-ink p-6 text-ink-fg md:p-7" aria-labelledby="takeaways">
+      <section className="relative overflow-hidden rounded-[1.75rem] bg-ink p-6 text-ink-fg md:p-7" aria-labelledby="takeaways">
         <h2 id="takeaways" className="font-display text-[1.5rem] leading-tight">
           Ce qu’on retient
         </h2>

@@ -5,8 +5,21 @@ import type { LucideIcon } from 'lucide-react'
 import { cn } from '../../lib/utils'
 
 /* ---------- Card ---------------------------------------------------------- */
-export function Card({ className, children, as: Tag = 'section' }: { className?: string; children: ReactNode; as?: 'section' | 'div' | 'article' | 'aside' }) {
-  return <Tag className={cn('rounded-lg border border-line bg-surface shadow-card', className)}>{children}</Tag>
+export function Card({ className, children, as: Tag = 'section', reveal }: { className?: string; children: ReactNode; as?: 'section' | 'div' | 'article' | 'aside'; reveal?: number }) {
+  const cls = cn('rounded-[1.375rem] border border-line bg-surface shadow-card', className)
+  if (reveal === undefined) return <Tag className={cls}>{children}</Tag>
+  const M = motion[Tag]
+  return (
+    <M
+      className={cls}
+      initial={{ opacity: 0, y: 14 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: '0px 0px -8% 0px' }}
+      transition={{ duration: 0.45, delay: reveal, ease: [0.2, 0.8, 0.2, 1] }}
+    >
+      {children}
+    </M>
+  )
 }
 
 /* ---------- Section heading ---------------------------------------------- */
@@ -26,19 +39,23 @@ export function Badge({ icon: Icon, label, description, earned }: { icon: Lucide
   return (
     <li
       className={cn(
-        'flex flex-col items-center gap-2 rounded-lg border p-3 text-center transition-colors',
+        'flex flex-col items-center gap-2 rounded-2xl border p-3 text-center transition-colors',
         earned ? 'border-accent-line bg-accent-soft/60' : 'border-dashed border-line-strong bg-transparent',
       )}
     >
-      <span
+      <motion.span
         className={cn(
           'relative grid size-12 place-items-center rounded-full',
           earned ? 'bg-accent text-accent-fg' : 'bg-sunken text-faint',
         )}
+        initial={earned ? { scale: 0.5, rotate: -25 } : false}
+        whileInView={{ scale: 1, rotate: 0 }}
+        viewport={{ once: true }}
+        transition={{ type: 'spring', stiffness: 380, damping: 16 }}
       >
         {earned ? <Icon className="size-5" aria-hidden /> : <Lock className="size-4" aria-hidden />}
         {earned && <span className="absolute -inset-1 rounded-full border border-accent-line" aria-hidden />}
-      </span>
+      </motion.span>
       <span className="text-[0.8125rem] leading-tight font-semibold text-fg">{label}</span>
       <span className="text-xs leading-snug text-muted">{description}</span>
       <span className={cn('text-[0.6875rem] font-semibold tracking-wide uppercase', earned ? 'text-accent-text' : 'text-faint')}>
@@ -51,7 +68,7 @@ export function Badge({ icon: Icon, label, description, earned }: { icon: Lucide
 /* ---------- EmptyState --------------------------------------------------- */
 export function EmptyState({ title, text, action, art }: { title: string; text: string; action?: ReactNode; art?: ReactNode }) {
   return (
-    <div className="flex flex-col items-center rounded-lg border border-dashed border-line-strong px-6 py-10 text-center">
+    <div className="flex flex-col items-center rounded-[1.375rem] border border-dashed border-line-strong px-6 py-10 text-center">
       <div className="mb-4 text-accent" aria-hidden>
         {art ?? (
           <svg width="72" height="44" viewBox="0 0 72 44" fill="none">
@@ -132,7 +149,7 @@ export function Tag({ children, tone = 'neutral', icon }: { children: ReactNode;
     warning: 'bg-warning-soft text-warning-text',
   }
   return (
-    <span className={cn('inline-flex h-6 items-center gap-1 rounded-md px-2.5 text-xs font-semibold whitespace-nowrap', tones[tone])}>
+    <span className={cn('inline-flex h-6 items-center gap-1 rounded-full px-2.5 text-xs font-semibold whitespace-nowrap', tones[tone])}>
       {icon}
       {children}
     </span>

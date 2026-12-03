@@ -1,8 +1,7 @@
 @import 'tailwindcss';
-@import '@fontsource/atkinson-hyperlegible-next/400.css';
-@import '@fontsource/atkinson-hyperlegible-next/600.css';
-@import '@fontsource/atkinson-hyperlegible-next/700.css';
-@import '@fontsource/young-serif/400.css';
+/* Polices auto-hébergées (aucune requête vers un service externe) */
+@import '@fontsource-variable/inter/index.css';
+@import '@fontsource-variable/bricolage-grotesque/opsz.css';
 
 /* ==========================================================================
    CyberAid — Design tokens « SIGNAL »
@@ -23,8 +22,8 @@
   --breakpoint-xl: 80rem;
   --breakpoint-2xl: 90rem;
 
-  --font-sans: 'Atkinson Hyperlegible Next', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-display: 'Young Serif', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Bricolage Grotesque Variable', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
 
   /* Échelle typographique (fluide sur les titres) */
   --text-display: clamp(2.25rem, 1.6rem + 3.2vw, 3.75rem);
@@ -37,12 +36,12 @@
   --text-eyebrow--line-height: 1;
   --text-eyebrow--letter-spacing: 0.14em;
 
-  /* Rayons : sobres, plus éditoriaux que « SaaS » */
-  --radius-sm: 0.25rem;
-  --radius-md: 0.375rem;
-  --radius-lg: 0.5rem;
-  --radius-xl: 0.75rem;
-  --radius-2xl: 1rem;
+  /* Rayons */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.375rem;
+  --radius-2xl: 1.75rem;
 
   /* Largeurs de contenu */
   --container-prose: 40rem;
@@ -93,10 +92,10 @@
 
 /* ---------- Primitives de marque ---------------------------------------- */
 :root {
-  --brand-ink: #1f3552;
-  --brand-blue: #2f5a8f;
-  --brand-coral: #c9674f;
-  --brand-parent: #2f5a8f;
+  --brand-ink: #172a46;
+  --brand-blue: #3978e8;
+  --brand-coral: #ff6b61;
+  --brand-parent: #3d73c9;
 
   --dur-fast: 120ms;
   --dur: 200ms;
@@ -113,113 +112,113 @@
 :root,
 [data-theme='light'] {
   color-scheme: light;
-  --bg: #f7f3ec;
-  --surface: #fffdf9;
-  --elevated: #fffdf9;
-  --sunken: #efe9de;
-  --border: #e4dccd;
-  --border-strong: #cdc2ae;
-  --ink: #1f3552;
-  --on-ink: #fbf8f2;
-  --text: #1d2635;
-  --text-2: #55606f;
-  --text-3: #66707e;
-  --signal: #2f5a8f;
-  --focus: #2f5a8f;
+  --bg: #f6f8fc;
+  --surface: #ffffff;
+  --elevated: #ffffff;
+  --sunken: #edf1f8;
+  --border: #e1e7f0;
+  --border-strong: #c6d0df;
+  --ink: #172a46;
+  --on-ink: #ffffff;
+  --text: #172033;
+  --text-2: #5b687d; /* #68758A ajusté → 5.3:1 sur fond */
+  --text-3: #6f7b8f;
+  --signal: #3978e8;
+  --focus: #3978e8;
 
-  --success: #3f8f6b;
-  --success-text: #25684a;
-  --success-soft: #e5f0e8;
-  --warning: #d9a441;
-  --warning-text: #7a5410;
-  --warning-soft: #f8eed7;
-  --danger: #b5413f;
+  --success: #20a879;
+  --success-text: #11744f;
+  --success-soft: #e2f5ed;
+  --warning: #f2b84b;
+  --warning-text: #7f5200;
+  --warning-soft: #fdf2dc;
+  --danger: #c93a51; /* #D9485F assombri pour un texte blanc AA */
   --on-danger: #ffffff;
-  --danger-text: #a03533;
-  --danger-soft: #f7e6e1;
+  --danger-text: #b3304a;
+  --danger-soft: #fceaed;
 
-  --sh-xs: none;
-  --sh-card: none;
-  --sh-raised: 0 2px 10px -4px rgb(31 53 82 / 0.16);
-  --sh-overlay: 0 18px 48px -16px rgb(31 53 82 / 0.32);
-  --scrim: rgb(20 30 46 / 0.45);
+  --sh-xs: 0 1px 2px rgb(23 42 70 / 0.06);
+  --sh-card: 0 1px 2px rgb(23 42 70 / 0.05), 0 4px 16px -6px rgb(23 42 70 / 0.08);
+  --sh-raised: 0 2px 4px rgb(23 42 70 / 0.06), 0 12px 32px -10px rgb(23 42 70 / 0.18);
+  --sh-overlay: 0 24px 64px -16px rgb(23 42 70 / 0.35);
+  --scrim: rgb(15 25 44 / 0.45);
 }
 
-/* Accent Jeune : terracotta doux, texte blanc sur aplat (≥ 4.5:1) */
+/* Accent Jeune — corail, texte encre sur aplat corail (5.1:1) */
 [data-profile='young'] {
-  --accent: #b8553f;
-  --accent-hover: #a54a36;
-  --on-accent: #ffffff;
-  --accent-text: #a14631;
-  --accent-soft: #f6e6df;
-  --accent-line: #e4bfb2;
-  --display-weight: 400;
-  --display-tracking: -0.01em;
+  --accent: #ff6b61;
+  --accent-hover: #ff5a4f;
+  --on-accent: #172a46;
+  --accent-text: #c2362d;
+  --accent-soft: #ffeeec;
+  --accent-line: #ffc6c1;
+  --display-weight: 780;
+  --display-tracking: -0.035em;
 }
 
-/* Accent Parent : bleu posé, texte blanc */
+/* Accent Parent — bleu confiance, texte blanc (4.8:1) */
 [data-profile='parent'] {
-  --accent: #2f5a8f;
-  --accent-hover: #264b78;
+  --accent: #3d73c9;
+  --accent-hover: #3366b8;
   --on-accent: #ffffff;
-  --accent-text: #284f80;
-  --accent-soft: #e5ecf4;
-  --accent-line: #bccbde;
-  --display-weight: 400;
-  --display-tracking: -0.01em;
+  --accent-text: #2c5ea8;
+  --accent-soft: #eaf1fc;
+  --accent-line: #c3d5f2;
+  --display-weight: 620;
+  --display-tracking: -0.025em;
 }
 
 /* ---------- Thème sombre (tokens dédiés, pas une inversion) -------------- */
 [data-theme='dark'] {
   color-scheme: dark;
-  --bg: #141a24;
-  --surface: #1b2330;
-  --elevated: #222c3b;
-  --sunken: #171e2a;
-  --border: #2d3748;
-  --border-strong: #404c60;
-  --ink: #22344f;
-  --on-ink: #f1ede4;
-  --text: #ebe7df;
-  --text-2: #b0b6c1;
-  --text-3: #959cab;
-  --signal: #8fb0d8;
-  --focus: #9dbbe0;
+  --bg: #0b1220;
+  --surface: #111a2c;
+  --elevated: #172339;
+  --sunken: #0d1525;
+  --border: #22304a;
+  --border-strong: #334561;
+  --ink: #1c2c4a;
+  --on-ink: #eef2f9;
+  --text: #e8edf6;
+  --text-2: #a4b1c5;
+  --text-3: #8c99ae;
+  --signal: #6e9bf0;
+  --focus: #8db2f5;
 
-  --success: #5db48b;
-  --success-text: #82c7a5;
-  --success-soft: rgb(93 180 139 / 0.14);
-  --warning: #e0b25a;
-  --warning-text: #ecc47d;
-  --warning-soft: rgb(224 178 90 / 0.13);
-  --danger: #d46a62;
+  --success: #34c38f;
+  --success-text: #63d6ab;
+  --success-soft: rgb(52 195 143 / 0.14);
+  --warning: #f4c05e;
+  --warning-text: #f6cd7d;
+  --warning-soft: rgb(244 192 94 / 0.13);
+  --danger: #e2566d;
   --on-danger: #ffffff;
-  --danger-text: #eb9a92;
-  --danger-soft: rgb(212 106 98 / 0.15);
+  --danger-text: #f58c9d;
+  --danger-soft: rgb(240 106 127 / 0.14);
 
-  --sh-xs: none;
-  --sh-card: none;
-  --sh-raised: 0 8px 24px -12px rgb(0 0 0 / 0.55);
-  --sh-overlay: 0 24px 64px -12px rgb(0 0 0 / 0.75);
-  --scrim: rgb(5 8 14 / 0.66);
+  --sh-xs: 0 0 0 1px rgb(255 255 255 / 0.02);
+  --sh-card: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 8px 24px -12px rgb(0 0 0 / 0.6);
+  --sh-raised: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 16px 40px -12px rgb(0 0 0 / 0.7);
+  --sh-overlay: 0 24px 72px -12px rgb(0 0 0 / 0.8);
+  --scrim: rgb(3 7 15 / 0.66);
 }
 
 [data-theme='dark'][data-profile='young'] {
-  --accent: #dc8a73;
-  --accent-hover: #e49c88;
-  --on-accent: #1d1410;
-  --accent-text: #eaa591;
-  --accent-soft: rgb(220 138 115 / 0.13);
-  --accent-line: rgb(220 138 115 / 0.4);
+  --accent: #ff7d73;
+  --accent-hover: #ff8f86;
+  --on-accent: #1a1420;
+  --accent-text: #ff9a92;
+  --accent-soft: rgb(255 125 115 / 0.13);
+  --accent-line: rgb(255 125 115 / 0.38);
 }
 
 [data-theme='dark'][data-profile='parent'] {
-  --accent: #8fb0d8;
-  --accent-hover: #a2bfe2;
-  --on-accent: #101722;
-  --accent-text: #a9c3e4;
-  --accent-soft: rgb(143 176 216 / 0.14);
-  --accent-line: rgb(143 176 216 / 0.4);
+  --accent: #74a0ea;
+  --accent-hover: #8aafee;
+  --on-accent: #0b1220;
+  --accent-text: #98b9f1;
+  --accent-soft: rgb(116 160 234 / 0.14);
+  --accent-line: rgb(116 160 234 / 0.4);
 }
 
 /* ---------- Base --------------------------------------------------------- */
@@ -232,8 +231,9 @@ body {
   background: var(--bg);
   color: var(--text);
   font-family: var(--font-sans);
-  font-size: 1.0625rem;
-  line-height: 1.6;
+  font-size: 1rem;
+  line-height: 1.55;
+  font-feature-settings: 'cv11', 'ss03';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   -webkit-tap-highlight-color: transparent;
@@ -250,10 +250,13 @@ body {
   color: var(--text);
 }
 
-:focus-visible {
-  outline: 3px solid var(--focus);
-  outline-offset: 2px;
-  border-radius: 6px;
+/* Dans la couche « base » : les utilitaires (outline-none…) peuvent le surcharger. */
+@layer base {
+  :focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
 }
 
 .font-display {
@@ -299,6 +302,91 @@ body {
   to {
     background-position: -200% 0;
   }
+}
+
+/* Onde « signal » : un anneau qui s'élargit puis s'efface (bouton lecture, point d'émission) */
+@keyframes signal-ping {
+  0% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  80%,
+  100% {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+.signal-ping {
+  animation: signal-ping 2.4s var(--ease-out-soft) infinite;
+}
+
+/* Petit balancement d'icône au survol des cartes outils */
+@keyframes nudge {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  30% {
+    transform: rotate(-9deg) scale(1.06);
+  }
+  60% {
+    transform: rotate(6deg) scale(1.06);
+  }
+}
+.group:hover .nudge-on-hover,
+.group:focus-visible .nudge-on-hover {
+  animation: nudge 0.55s var(--ease-out-soft);
+}
+
+/* Bascule de thème : le nouveau thème se dévoile en cercle (View Transitions) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-new(root) {
+  z-index: 2;
+}
+
+/* Bouton : la flèche glisse légèrement au survol */
+.btn-arrow {
+  transition: transform var(--dur) var(--ease-out-soft);
+}
+button:hover > .btn-arrow,
+a:hover > .btn-arrow {
+  transform: translateX(3px);
+}
+
+/* Micro-illustrations des entrées : le signal « part » au survol */
+@keyframes art-wave {
+  0% {
+    opacity: 0.12;
+  }
+  100% {
+    opacity: var(--o, 1);
+  }
+}
+@keyframes art-flow {
+  to {
+    stroke-dashoffset: -14;
+  }
+}
+@keyframes art-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.group:hover .art-wave {
+  animation: art-wave 0.6s var(--ease-out-soft) both;
+}
+.group:hover .art-flow {
+  animation: art-flow 0.9s linear infinite;
+}
+.group:hover .art-draw {
+  animation: art-draw 0.8s var(--ease-out-soft);
 }
 
 /* Texture éditoriale subtile (grain de points) */

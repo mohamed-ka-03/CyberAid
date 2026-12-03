@@ -1,18 +1,39 @@
 """Génère les shorts verticaux CyberAid (MP4 + poster), à la charte du projet.
-Silencieux : le texte à l'écran sert de sous-titres. Usage : python3 make_videos.py <dossier_sortie> [id ...]"""
+Silencieux : le texte à l'écran sert de sous-titres. Usage : python3 make_videos.py <dossier_sortie> [id ...]
+Charte : encre #172A46, corail #FF6B61 (Jeune) ou bleu #3D73C9 (Parent), Bricolage Grotesque + Inter.
+ffmpeg (avec libx264) doit être dans le PATH, ou indiqué par la variable d'environnement FFMPEG."""
 import sys, os, subprocess, math, functools
 from PIL import Image, ImageDraw, ImageFont, ImageChops
 
 W, H, FPS = 720, 1280, 24
-PAPER=(247,243,236); INK=(31,53,82); TERRA=(184,85,63); SOFT=(246,230,223); TEXT=(29,38,53); MUTED=(85,96,111); CREAM=(251,248,242); LINE=(228,220,205)
+PAPER=(246,248,252); INK=(23,42,70); TEXT=(23,32,51); MUTED=(91,104,125); CREAM=(255,255,255); LINE=(225,231,240); GREY=(198,208,223)
+# Accent selon l'espace : corail (Jeune) ou bleu (Parent). Mis à jour par set_theme() avant chaque vidéo.
+THEMES={'young':dict(ACCENT=(255,107,97),SOFT=(255,238,236),KICK=(255,198,193)),
+        'parent':dict(ACCENT=(61,115,201),SOFT=(234,241,252),KICK=(195,213,242))}
+ACCENT=SOFT=KICK=None
+def set_theme(name):
+    global ACCENT,SOFT,KICK
+    t=THEMES[name]; ACCENT,SOFT,KICK=t['ACCENT'],t['SOFT'],t['KICK']
+    rrect.cache_clear()
+FFMPEG=os.environ.get('FFMPEG','ffmpeg')
 HERE=os.path.dirname(os.path.abspath(__file__))
 F=lambda n,s: ImageFont.truetype(f'{HERE}/fonts/{n}.ttf', s)
-SERIF=lambda s:F('YoungSerif',s); SANS=lambda s:F('Atkinson',s); BOLD=lambda s:F('AtkinsonBold',s)
+DISPLAY=lambda s:F('Bricolage',s); SANS=lambda s:F('Inter',s); BOLD=lambda s:F('InterBold',s)
+
+def fit(fn, text, width, size, smallest=40):
+    """Plus grande taille (≤ size) pour laquelle aucun mot ne dépasse la largeur."""
+    d=ImageDraw.Draw(Image.new('RGBA',(1,1)))
+    while size>smallest and max(d.textlength(w,font=fn(size)) for w in nbsp(text).split(' '))>width: size-=4
+    return fn(size)
 
 def ease(p): p=max(0,min(1,p)); return 1-(1-p)**3
 
+def nbsp(text):
+    """Typographie française : pas de retour à la ligne avant « ? ! : ; » ni après « ."""
+    return text.replace(' ?',' ?').replace(' !',' !').replace(' :',' :').replace(' ;',' ;').replace(' »',' »').replace('« ','« ')
+
 def wrap(draw, text, font, width):
-    out=[]; line=''
+    text=nbsp(text); out=[]; line=''
     for w in text.split(' '):
         t=(line+' '+w).strip()
         if draw.textlength(t,font=font)<=width: line=t
@@ -38,8 +59,10 @@ def circle(d_,fill):
     return rrect(d_,d_,d_//2,fill)
 
 def icon(name,size,light=False):
+    """Pictogramme recoloré : accent de l'espace (fond clair) ou blanc (fond encre)."""
     im=Image.open(f'{HERE}/icons/{name}{"-light" if light else ""}.png').convert('RGBA')
-    return im.resize((size,size),Image.LANCZOS)
+    out=Image.new('RGBA',im.size,(CREAM if light else ACCENT)+(0,)); out.putalpha(im.getchannel('A'))
+    return out.resize((size,size),Image.LANCZOS)
 
 def paste(base, sprite, xy, alpha=1.0):
     if alpha<=0: return
@@ -60,10 +83,10 @@ def mock_layers(scene):
         L.append((circle(220,CREAM),((CW-220)//2,(CH-220)//2),0.0))
         L.append((icon(scene['icon'],130),((CW-130)//2,(CH-130)//2),0.15))
     elif m=='profile':
-        L.append((circle(120,(205,198,185)),(60,50),0.0))
-        L.append((rrect(240,24,12,(205,198,185)),(210,70),0.1)); L.append((rrect(160,18,9,LINE),(210,110),0.15))
+        L.append((circle(120,GREY),(60,50),0.0))
+        L.append((rrect(240,24,12,GREY),(210,70),0.1)); L.append((rrect(160,18,9,LINE),(210,110),0.15))
         L.append((rrect(440,24,12,LINE),(60,210),0.2)); L.append((rrect(380,24,12,LINE),(60,255),0.25)); L.append((rrect(300,24,12,LINE),(60,300),0.3))
-        L.append((rrect(88,88,44,CREAM,TERRA,5),(430,48),0.7)); L.append((icon('ellipsis',60),(444,62),0.7))
+        L.append((rrect(88,88,44,CREAM,ACCENT,5),(430,48),0.7)); L.append((icon('ellipsis',60),(444,62),0.7))
     elif m in('menu','toggle'):
         rows=scene['rows']; hl=scene['hl']; rh=74; y0=(CH-rh*len(rows))//2
         for i,r in enumerate(rows):
@@ -71,13 +94,13 @@ def mock_layers(scene):
             L.append((rrect(480,rh-12,16,CREAM),(40,y),0.0+i*0.06))
             L.append((text_sprite(r,SANS(32),TEXT,380),(70,y+14),0.0+i*0.06))
             if m=='toggle':
-                L.append((rrect(70,38,19,TERRA if on else (205,198,185)),(430,y+13),0.5+i*0.1))
+                L.append((rrect(70,38,19,ACCENT if on else GREY),(430,y+13),0.5+i*0.1))
                 L.append((circle(30,CREAM),(430+(36 if on else 4),y+17),0.5+i*0.1))
             elif on:
-                L.append((rrect(480,rh-12,16,(0,0,0,0),TERRA,5),(40,y),0.8))
+                L.append((rrect(480,rh-12,16,(0,0,0,0),ACCENT,5),(40,y),0.8))
     elif m=='chat':
         L.append((rrect(380,96,24,CREAM),(50,60),0.0)); L.append((rrect(280,18,9,LINE),(78,90),0.1)); L.append((rrect(200,18,9,LINE),(78,122),0.15))
-        L.append((rrect(330,96,24,TERRA),(180,190),0.25)); L.append((rrect(230,18,9,SOFT),(210,220),0.3)); L.append((rrect(160,18,9,SOFT),(210,252),0.35))
+        L.append((rrect(330,96,24,ACCENT),(180,190),0.25)); L.append((rrect(230,18,9,SOFT),(210,220),0.3)); L.append((rrect(160,18,9,SOFT),(210,252),0.35))
         if scene.get('capture'):
             for (x,y,dx,dy) in [(20,24,1,1),(CW-20,24,-1,1),(20,CH-24,1,-1),(CW-20,CH-24,-1,-1)]:
                 L.append((rrect(70,8,4,INK),((x if dx>0 else x-70),y if dy>0 else y-8),0.8)); L.append((rrect(8,70,4,INK),((x if dx>0 else x-8),(y if dy>0 else y-70)),0.8))
@@ -88,21 +111,21 @@ def build_scene(scene, idx, total_steps):
     E=[]; kind=scene['type']
     if kind=='intro':
         bg=INK
-        E.append(dict(s=text_sprite(scene.get('kicker','CyberAid'),BOLD(30),(224,190,176),620),xy=(50,420),d=0.0))
-        E.append(dict(s=text_sprite(scene['q'],SERIF(78),CREAM,620,lh=1.2),xy=(50,490),d=0.2))
-        E.append(dict(s=rrect(90,6,3,TERRA),xy=(50,390),d=0.1))
+        E.append(dict(s=text_sprite(scene.get('kicker','CyberAid'),BOLD(30),KICK,620),xy=(50,420),d=0.0))
+        E.append(dict(s=text_sprite(scene['q'],fit(DISPLAY,scene['q'],620,76),CREAM,620,lh=1.12),xy=(50,490),d=0.2))
+        E.append(dict(s=rrect(90,6,3,ACCENT),xy=(50,390),d=0.1))
     elif kind=='outro':
         bg=INK
         E.append(dict(s=icon('check' if not scene.get('icon') else scene['icon'],110,True),xy=(50,380),d=0.0))
-        E.append(dict(s=text_sprite(scene['text'],SERIF(68),CREAM,620,lh=1.2),xy=(50,540),d=0.2))
-        if scene.get('note'): E.append(dict(s=text_sprite(scene['note'],SANS(36),(224,190,176),620),xy=(50,860),d=0.6))
+        E.append(dict(s=text_sprite(scene['text'],fit(DISPLAY,scene['text'],620,66),CREAM,620,lh=1.12),xy=(50,540),d=0.2))
+        if scene.get('note'): E.append(dict(s=text_sprite(scene['note'],SANS(36),KICK,620),xy=(50,860),d=0.6))
     else:
         bg=PAPER
-        E.append(dict(s=text_sprite(str(scene['n']),SERIF(120),TERRA,200),xy=(50,130),d=0.0))
+        E.append(dict(s=text_sprite(str(scene['n']),DISPLAY(120),ACCENT,200),xy=(50,130),d=0.0))
         E.append(dict(s=text_sprite(f'sur {total_steps}',SANS(30),MUTED,200),xy=(130,185),d=0.05))
         E.append(dict(s=card_base(),xy=(80,370),d=0.1))
         for sp,(x,y),dl in mock_layers(scene): E.append(dict(s=sp,xy=(80+x,370+y),d=0.2+dl))
-        ts=text_sprite(scene['title'],SERIF(60),INK,590,lh=1.15)
+        ts=text_sprite(scene['title'],fit(DISPLAY,scene['title'],590,58),INK,590,lh=1.12)
         E.append(dict(s=ts,xy=(65,820),d=0.35))
         E.append(dict(s=text_sprite(scene['sub'],SANS(38),MUTED,590,lh=1.3),xy=(65,820+ts.height+12),d=0.6))
     return dict(E=E,bg=bg,dur=scene['dur'])
@@ -112,7 +135,7 @@ def make_video(vid, out_dir):
     built=[build_scene(s,i,len(steps)) for i,s in enumerate(scenes)]
     total=sum(b['dur'] for b in built); n=int(total*FPS)
     brand=text_sprite('CyberAid',BOLD(30),MUTED,300)
-    cmd=['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-c:v','libx264','-preset','veryfast','-crf','27','-pix_fmt','yuv420p','-movflags','+faststart',f'{out_dir}/{vid["id"]}.mp4']
+    cmd=[FFMPEG,'-y','-loglevel','error','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-c:v','libx264','-preset','veryfast','-crf','27','-pix_fmt','yuv420p','-movflags','+faststart',f'{out_dir}/{vid["id"]}.mp4']
     p=subprocess.Popen(cmd,stdin=subprocess.PIPE)
     starts=[];t0=0
     for b in built: starts.append(t0); t0+=b['dur']
@@ -133,8 +156,8 @@ def make_video(vid, out_dir):
             paste(frame,e['s'],(e['xy'][0],y),p_*fade_out)
         # marque + progression
         dark=bg==INK
-        d=ImageDraw.Draw(frame); d.rectangle((0,0,W,10),fill=(255,255,255,40) if dark else LINE+(255,)); d.rectangle((0,0,int(W*t/total),10),fill=TERRA)
-        bs=text_sprite('CyberAid',BOLD(30),(224,190,176) if dark else MUTED,300); paste(frame,bs,(50,1190),0.9)
+        d=ImageDraw.Draw(frame); d.rectangle((0,0,W,10),fill=(255,255,255,40) if dark else LINE+(255,)); d.rectangle((0,0,int(W*t/total),10),fill=ACCENT)
+        bs=text_sprite('CyberAid',BOLD(30),KICK if dark else MUTED,300); paste(frame,bs,(50,1190),0.9)
         rgb=frame.convert('RGB')
         if poster is None and t>=poster_t and si==0: poster=rgb.copy()
         p.stdin.write(rgb.tobytes())
@@ -199,4 +222,5 @@ if __name__=='__main__':
     out=sys.argv[1]; only=sys.argv[2:]; os.makedirs(out,exist_ok=True)
     for v in VIDEOS:
         if only and v['id'] not in only: continue
+        set_theme('parent' if v['id'].startswith('parent') else 'young')
         d=make_video(v,out); print(v['id'],round(d,1),'s',os.path.getsize(f'{out}/{v["id"]}.mp4')//1024,'Ko',flush=True)
