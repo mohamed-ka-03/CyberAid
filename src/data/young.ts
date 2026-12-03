@@ -453,7 +453,7 @@ export const youngProfile: ProfileConfig = {
   helpLines: [LINE_3018, LINE_119, LINE_112],
 
   labels: {
-    nav: { home: 'Accueil', checkup: 'Check-up', missions: 'Missions', message: 'Message', profile: 'Moi', situations: 'Situations', guides: 'Guides applis', challenge: 'Cyber Challenge', talk: 'Parler', videos: 'Vidéos' },
+    nav: { home: 'Accueil', checkup: 'Check-up', missions: 'Missions', message: 'Message', profile: 'Moi', situations: 'Situations', guides: 'Guides applis', challenge: 'Cyber Challenge', talk: 'Parler', videos: 'Vidéos', prevention: 'Prévention' },
     quickExit: 'Quitter vite',
     continue: 'Continuer',
     back: 'Retour',

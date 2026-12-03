@@ -125,10 +125,10 @@ Les deux parcours partagent les mêmes composants : tout ce qui change (contenu,
 ## Confidentialité
 
 - Les **réponses du check-up** et les **brouillons de message** ne sont **jamais** enregistrés.
-- La progression (missions, défis) reste en mémoire et disparaît à la fermeture ou au rechargement de la page.
+- La progression (missions, défis, ateliers et badges) reste en mémoire et disparaît à la fermeture ou au rechargement de la page.
 - Chaque profil a son propre état : l’espace Parent n’a **aucun accès** aux réponses de l’espace Jeune.
 - Rien n’est envoyé : le message est copié, l’utilisateur choisit quand et à qui l’envoyer.
-- « Quitter vite » remplace la page par une page neutre, sans retour possible.
+- « Quitter vite » remplace la page par une page neutre ; cela n’efface pas l’historique du navigateur.
 
 ## État du projet
 
@@ -144,10 +144,16 @@ Des captures mobiles et desktop (clair et sombre) sont disponibles dans le dossi
 
 ![Thème sombre](presentation/planche-theme-sombre.png)
 
+## Ateliers de prévention et rappels
+
+- Six ateliers Jeune : liens, mots de passe, compte fictif, métadonnées des photos (exifr), empreinte numérique et intégrité SHA-256. Deux ateliers Parent : bilan de sécurité et charte familiale imprimable.
+- Les ateliers complètent les défis et les vidéos par des manipulations techniques et des outils familiaux. La progression et les badges des ateliers restent en mémoire, séparés par espace.
+- Rappels facultatifs : export local d’un fichier iCalendar (.ics), ponctuel ou récurrent (4, 8 ou 12 occurrences). Le calendrier gère les alertes et peut se synchroniser avec un service externe. L’effacement dans CyberAid ne supprime pas les fichiers ou événements exportés.
+
 ## Confidentialité (état actuel)
 
 - Aucun compte, aucun suivi, aucune donnée de situation envoyée à un serveur.
-- Réponses du check-up, missions, défis, brouillons de message : **en mémoire uniquement** (perdus au rechargement).
+- Réponses du check-up, missions, défis, ateliers, badges et brouillons de message : **en mémoire uniquement** (perdus au rechargement).
 - Seules deux préférences d'affichage sont conservées (`localStorage`) : le thème (`cyberaid:theme`) et la barre latérale repliée (`cyberaid:sidebar`). L'ancienne clé `cyberaid:v1` est supprimée au démarrage.
 - Polices auto-hébergées (`@fontsource`) : aucune requête vers un service externe.
 - Vidéos : 9 shorts verticaux (15–40 s, sans son, sous-titres incrustés) dans `public/videos/` (`<id>.mp4` + `<id>.jpg`). Lecture au clic seulement, via `VideoSlot` (`src/components/explain/Explainers.tsx`). Liste et transcriptions : `src/data/videos.ts`. Pour les régénérer : `python3 scripts/videos/make_videos.py public/videos` (Pillow et ffmpeg avec libx264 requis ; le chemin de ffmpeg peut être donné par la variable `FFMPEG`). Charte : encre, corail (Jeune), bleu (Parent).

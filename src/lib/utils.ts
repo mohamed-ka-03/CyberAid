@@ -28,7 +28,7 @@ export async function copyText(text: string): Promise<boolean> {
   }
 }
 
-/** Sortie rapide : remplace l’entrée d’historique pour que « retour » ne ramène pas ici. */
+/** Sortie rapide : remplace l’entrée actuelle. Ne supprime pas l’ensemble de l’historique. */
 export function quickExit() {
   try {
     sessionStorage.clear()

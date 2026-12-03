@@ -12,7 +12,7 @@ export interface Segment<T extends string> {
 
 interface Props<T extends string> {
   label: string
-  value: T
+  value: T | ''
   options: Segment<T>[]
   onChange: (v: T) => void
   size?: 'sm' | 'md'
@@ -25,6 +25,7 @@ interface Props<T extends string> {
 export function SegmentedControl<T extends string>({ label, value, options, onChange, size = 'md', block, className }: Props<T>) {
   const id = useId()
   const refs = useRef<(HTMLButtonElement | null)[]>([])
+  const hasSelection = options.some((option) => option.value === value)
 
   const onKey = (e: KeyboardEvent, i: number) => {
     const delta = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0
@@ -52,7 +53,7 @@ export function SegmentedControl<T extends string>({ label, value, options, onCh
             type="button"
             role="radio"
             aria-checked={active}
-            tabIndex={active ? 0 : -1}
+            tabIndex={active || (!hasSelection && i === 0) ? 0 : -1}
             onClick={() => onChange(o.value)}
             onKeyDown={(e) => onKey(e, i)}
             className={cn(

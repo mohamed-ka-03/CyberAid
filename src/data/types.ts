@@ -294,7 +294,7 @@ export interface ProfileConfig {
   }
   helpLines: HelpLine[]
   labels: {
-    nav: { home: string; checkup: string; missions: string; message: string; profile: string; situations: string; guides: string; challenge: string; talk: string; videos: string }
+    nav: { home: string; checkup: string; missions: string; message: string; profile: string; situations: string; guides: string; challenge: string; talk: string; videos: string; prevention: string }
     quickExit: string
     continue: string
     back: string
