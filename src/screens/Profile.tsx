@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Trash2, ShieldCheck, LogOut, FlaskConical, ArrowRight, Check } from 'lucide-react'
+import { Trash2, ShieldCheck, LogOut, FlaskConical, ArrowRight, Check, Compass, LockKeyhole, Award } from 'lucide-react'
 import { useApp, useProgress } from '../state/AppState'
 import { navigate } from '../lib/router'
 import { storage } from '../lib/storage'
@@ -10,6 +10,8 @@ import { Badge, Card, EmptyState, SectionTitle } from '../components/ui/misc'
 import { Button } from '../components/ui/Button'
 import { Modal } from '../components/ui/Modal'
 import { useToast } from '../components/ui/Toast'
+import { WORKSHOP_IDS, PARENT_WORKSHOP_IDS } from '../data/workshops'
+import ReminderCard from '../components/prevention/ReminderCard'
 
 export default function Profile() {
   const { config, state, ps, dispatch } = useApp()
@@ -19,6 +21,47 @@ export default function Profile() {
   const tu = config.address === 'tu'
   const earned = badges.filter((b) => b.isEarned).length
 
+  const completed = ps.completedWorkshops
+  const preventionBadges = [
+    {
+      id: 'cyber-explorer',
+      label: 'Explorateur cyber',
+      description: 'Ton premier atelier terminé',
+      icon: Compass,
+      isEarned: completed.length >= 1,
+    },
+    {
+      id: 'cyber-guardian',
+      label: 'Gardien du numérique',
+      description: 'Trois ateliers terminés',
+      icon: ShieldCheck,
+      isEarned: completed.length >= 3,
+    },
+    {
+      id: 'privacy-guardian',
+      label: 'Vie privée',
+      description: 'Les ateliers compte, photo et empreinte numérique terminés',
+      icon: LockKeyhole,
+      isEarned:
+        completed.includes('compte-securise') &&
+        completed.includes('secrets-photo') &&
+        completed.includes('empreinte-numerique'),
+    },
+    {
+      id: 'cyber-complete',
+      label: 'Cyber averti',
+      description: 'Tous les ateliers terminés',
+      icon: Award,
+      isEarned: WORKSHOP_IDS.every(
+        (id) => completed.includes(id)
+      ),
+    },
+  ]
+
+  const preventionEarned = preventionBadges.filter(
+    (b) => b.isEarned
+  ).length
+
   const allMissions = Object.values(config.missions.tracks).flatMap((t) => t.missions)
   const doneMissions = allMissions.filter((m) => done.includes(m.id))
 
@@ -27,7 +70,7 @@ export default function Profile() {
     storage.writeTheme(state.themePref)
     dispatch({ type: 'reset' })
     setConfirm(false)
-    toast({ tone: 'success', title: 'Tout est effacé', text: 'Réponses, missions et défis des deux espaces ont été supprimés.' })
+    toast({ tone: 'success', title: 'Tout est effacé', text: 'Réponses, missions, défis et progression des ateliers des deux espaces ont été réinitialisés.' })
   }
 
   return (
@@ -124,6 +167,22 @@ export default function Profile() {
                 : 'Ces repères marquent des actions accomplies. Aucun ne dépend d’informations personnelles.'}
             </p>
           </Card>
+          <Card reveal={0.15} className="p-5">
+            <SectionTitle action={<span className="text-xs font-semibold text-muted tabular-nums">{tu ? `${preventionEarned}/${preventionBadges.length}` : `${completed.length}/${PARENT_WORKSHOP_IDS.length}`}</span>}>
+              {tu ? 'Badges de prévention' : 'Ateliers de prévention'}
+            </SectionTitle>
+            {tu && (
+              <ul className="grid grid-cols-2 gap-2.5 md:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4">
+                {preventionBadges.map((b) => (
+                  <Badge key={b.id} icon={b.icon} label={b.label} description={b.description} earned={b.isEarned} />
+                ))}
+              </ul>
+            )}
+            <p className="mt-3 text-xs text-muted">{completed.length}/{tu ? WORKSHOP_IDS.length : PARENT_WORKSHOP_IDS.length} ateliers terminés pendant cette visite.</p>
+            <Button variant="ghost" size="sm" className="mt-2" onClick={() => navigate('prevention')} iconRight={<ArrowRight className="size-4" aria-hidden />}>
+              Voir les ateliers
+            </Button>
+          </Card>
         </div>
 
         {/* Préférences */}
@@ -133,6 +192,8 @@ export default function Profile() {
             <ThemeSelector />
             <p className="mt-2 text-xs text-muted">« Auto » suit le réglage de {tu ? 'ton' : 'votre'} appareil.</p>
           </Card>
+
+          <ReminderCard />
 
           <Card reveal={0.05} className="p-5">
             <SectionTitle>Confidentialité</SectionTitle>
@@ -145,7 +206,7 @@ export default function Profile() {
             <ul className="mt-3 space-y-1.5 text-[0.8125rem] text-muted">
               <li>• Pas de compte, pas de suivi, pas de cookie publicitaire.</li>
               <li>• Aucune donnée de situation n’est envoyée à un serveur.</li>
-              <li>• Seul le réglage du thème (clair / sombre) est gardé sur {tu ? 'ton' : 'votre'} appareil.</li>
+              <li>• Seuls le thème et le réglage de la barre latérale sont gardés sur {tu ? 'ton' : 'votre'} appareil.</li>
             </ul>
             <div className="mt-3 flex flex-col gap-2 sm:flex-row">
               <Button variant="secondary" size="sm" icon={<Trash2 className="size-4" aria-hidden />} onClick={() => setConfirm(true)}>
@@ -153,7 +214,7 @@ export default function Profile() {
               </Button>
             </div>
             <p className="mt-4 flex gap-2.5 text-[0.8125rem] text-muted">
-              <LogOut className="mt-0.5 size-4 shrink-0" aria-hidden />« {config.labels.quickExit} » ouvre immédiatement une page neutre, sans retour possible vers CyberAid.
+              <LogOut className="mt-0.5 size-4 shrink-0" aria-hidden />« {config.labels.quickExit} » ouvre immédiatement une page neutre. Cette action n’efface pas l’historique du navigateur.
             </p>
           </Card>
 
@@ -170,7 +231,7 @@ export default function Profile() {
 
           <p className="flex gap-2 rounded-2xl border border-dashed border-line-strong p-4 text-xs text-muted">
             <FlaskConical className="size-4 shrink-0" aria-hidden />
-            Prototype de PFE. CyberAid ne transmet aucune donnée : pas de serveur, pas de compte, pas d’envoi automatique.
+            Prototype de PFE. Aucun compte ni backend utilisateur. Les activités sont traitées dans le navigateur, sans envoi automatique de vos réponses.
           </p>
         </div>
       </div>
@@ -181,7 +242,7 @@ export default function Profile() {
         role="alertdialog"
         size="sm"
         title="Tout effacer maintenant ?"
-        description="Réponses, missions, défis et messages des espaces Jeune et Parent seront effacés de cette page. Le thème est conservé."
+        description="Réponses, missions, défis, ateliers et messages des deux espaces seront réinitialisés. Le thème est conservé. Les rappels importés doivent être supprimés dans le calendrier."
         footer={
           <>
             <Button variant="secondary" onClick={() => setConfirm(false)} data-autofocus>

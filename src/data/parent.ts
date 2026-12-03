@@ -421,7 +421,7 @@ export const parentProfile: ProfileConfig = {
   helpLines: [LINE_3018, LINE_3020, LINE_112],
 
   labels: {
-    nav: { home: 'Accueil', checkup: 'Check-up', missions: 'Réflexes', message: 'Message', profile: 'Espace', situations: 'Situations', guides: 'Guides applis', challenge: 'Cyber Challenge', talk: 'Mon enfant m’a parlé', videos: 'Vidéos' },
+    nav: { home: 'Accueil', checkup: 'Check-up', missions: 'Réflexes', message: 'Message', profile: 'Espace', situations: 'Situations', guides: 'Guides applis', challenge: 'Cyber Challenge', talk: 'Mon enfant m’a parlé', videos: 'Vidéos', prevention: 'Prévention' },
     quickExit: 'Quitter vite',
     continue: 'Continuer',
     back: 'Retour',

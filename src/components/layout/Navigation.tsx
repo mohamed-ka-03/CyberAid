@@ -1,4 +1,4 @@
-import { House, ClipboardCheck, Waypoints, MessageSquareText, UserRound, X, Phone, Drama, BookOpen, Swords, HeartHandshake, PanelLeftClose, PanelLeftOpen, Clapperboard } from 'lucide-react'
+import { House, ClipboardCheck, Waypoints, MessageSquareText, UserRound, X, Phone, Drama, BookOpen, Swords, HeartHandshake, PanelLeftClose, PanelLeftOpen, Clapperboard, ShieldCheck } from 'lucide-react'
 import { motion } from 'motion/react'
 import type { LucideIcon } from 'lucide-react'
 import { useApp, useProgress } from '../../state/AppState'
@@ -21,8 +21,9 @@ const items: { key: NavKey; route: Route; icon: LucideIcon }[] = [
 ]
 
 /** Outils complémentaires : barre latérale + accueil (la barre basse reste à 5 entrées). */
-const tools: { key: 'talk' | 'videos' | 'challenge' | 'situations' | 'guides'; route: Route; icon: LucideIcon }[] = [
+const tools: { key: 'talk' | 'videos' | 'challenge' | 'situations' | 'guides' | 'prevention'; route: Route; icon: LucideIcon }[] = [
   { key: 'talk', route: 'accompagner', icon: HeartHandshake },
+  { key: 'prevention', route: 'prevention', icon: ShieldCheck },
   { key: 'videos', route: 'videos', icon: Clapperboard },
   { key: 'challenge', route: 'defis', icon: Swords },
   { key: 'situations', route: 'situations', icon: Drama },

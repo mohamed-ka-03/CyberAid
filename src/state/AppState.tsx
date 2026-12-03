@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useMemo, useReducer, type ReactNo
 import type { ChoiceTone, EntryContext, MissionTrack, ProfileId } from '../data/types'
 import { profiles } from '../data/profiles'
 import { storage } from '../lib/storage'
+import { getWorkshopIds, type WorkshopId } from '../data/workshops'
 
 export type MissionStatus = 'todo' | 'active' | 'done'
 export type ThemePref = 'system' | 'light' | 'dark'
@@ -29,6 +30,7 @@ export interface ProfileState {
   missions: Record<string, MissionProgress>
   checkup: CheckupState
   messageCopied: boolean
+  completedWorkshops: WorkshopId[]
   /** Défis « Cyber Challenge » joués pendant cette visite : id → repère de la réponse choisie. */
   challenges: Record<string, ChoiceTone>
   /** Étapes cochées du parcours « Mon enfant vient de me parler ». */
@@ -56,6 +58,7 @@ type Action =
   | { type: 'challenge'; id: string; tone: ChoiceTone }
   | { type: 'challenges-reset' }
   | { type: 'guide-step'; id: string }
+  | { type: 'workshop-completed'; id: WorkshopId }
   | { type: 'reset' }
 
 const freshCheckup = (): CheckupState => ({ step: -1, dir: 1, answers: {} })
@@ -66,6 +69,7 @@ const freshProfile = (): ProfileState => ({
   missions: {},
   checkup: freshCheckup(),
   messageCopied: false,
+  completedWorkshops: [],
   challenges: {},
   guideDone: [],
 })
@@ -123,6 +127,11 @@ function reducer(s: AppState, a: Action): AppState {
       return patch(s, (p) => ({ ...p, checkup: freshCheckup() }))
     case 'message-copied':
       return patch(s, (p) => ({ ...p, messageCopied: true }))
+    case 'workshop-completed': {
+      if (!getWorkshopIds(s.profile).some((id) => id === a.id)) return s
+      if (s.byProfile[s.profile].completedWorkshops.includes(a.id)) return s
+      return patch(s, (p) => ({ ...p, completedWorkshops: [...p.completedWorkshops, a.id] }))
+    }
     case 'challenge':
       return patch(s, (p) => ({ ...p, challenges: { ...p.challenges, [a.id]: a.tone } }))
     case 'challenges-reset':

@@ -262,6 +262,12 @@ function Toolbox({ onLearn }: { onLearn: (l: LearnSheet) => void }) {
   const learn = config.home.learn[0]
   const tools: { icon: LucideIcon; title: string; text: string; onClick: () => void }[] = [
     {
+      icon: ShieldCheck,
+      title: tu ? 'Ateliers cyber' : 'Ateliers de prévention',
+      text: tu ? 'Manipule et découvre comment te protéger' : 'Des outils pratiques à utiliser en famille',
+      onClick: () => navigate('prevention'),
+    },
+    {
       icon: Clapperboard,
       title: 'Vidéos',
       text: tu ? 'Une idée, 25 secondes, sans son' : 'Courtes, sans son, sous-titrées',

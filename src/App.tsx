@@ -21,6 +21,7 @@ const screens: Record<Route, React.LazyExoticComponent<() => React.JSX.Element>>
   defis: lazy(() => import('./screens/Challenge')),
   accompagner: lazy(() => import('./screens/Talk')),
   videos: lazy(() => import('./screens/Videos')),
+  prevention: lazy(() => import('./screens/Prevention')),
 }
 
 const titles: Record<Route, string> = {
@@ -34,6 +35,7 @@ const titles: Record<Route, string> = {
   defis: 'Cyber Challenge',
   accompagner: 'Mon enfant vient de me parler',
   videos: 'Vidéos',
+  prevention: 'Prévention',
 }
 
 function Shell() {
