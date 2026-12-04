@@ -9,6 +9,8 @@ CyberAid est une application web responsive de prévention et d’accompagnement
 
 > CyberAid ne décide pas à la place de l’utilisateur. Il l’aide à comprendre, à reprendre le contrôle et à trouver du soutien.
 
+**Essayer en ligne : https://mohamed-ka-03.github.io/CyberAid/**
+
 ![Aperçu des parcours Jeune et Parent](presentation/planche-jeune-et-parent.png)
 
 ---
@@ -49,6 +51,10 @@ npm run preview   # sert le build sur http://localhost:4173
 | `npm run build`   | Vérifie les types puis génère le build optimisé   |
 | `npm run preview` | Prévisualise le build de production               |
 | `npm run lint`    | Analyse statique du code (oxlint)                 |
+
+### Mettre en ligne (GitHub Pages)
+
+Le site est servi depuis la branche `gh-pages`. Pour publier une nouvelle version : `npm run build`, puis envoyer le contenu de `dist/` (avec un fichier vide `.nojekyll`) sur la branche `gh-pages`. La mise en ligne prend environ une minute.
 
 ---
 
